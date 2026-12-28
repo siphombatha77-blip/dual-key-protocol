@@ -1,0 +1,89 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install build twine
+
+      - name: Verify no secrets tracked
+        run: |
+          if (Test-Path .env) { Write-Error ".env must not be tracked"; exit 1 }
+          $tracked = git ls-files
+          if ($tracked -match '^\.env$') { Write-Error ".env is tracked"; exit 1 }
+          if ($tracked -match 'aegis_master\.sealed\.json') { Write-Error "runtime vault tracked"; exit 1 }
+
+      - name: Run test suite
+        run: python -m pytest -q
+
+      - name: Build distributions
+        run: python -m build
+
+      - name: Check package metadata
+        run: python -m twine check dist/*
+
+      - name: Audit wheel and sdist contents
+        run: |
+          @'
+          import pathlib, re, tarfile, zipfile
+          import sys
+          dist = pathlib.Path("dist")
+          wheel = next(dist.glob("*.whl"))
+          sdist = next(dist.glob("*.tar.gz"))
+          with zipfile.ZipFile(wheel) as z:
+              wheel_names = z.namelist()
+          with tarfile.open(sdist) as t:
+              sdist_names = t.getnames()
+          forbidden = re.compile(
+              r"(^|/)(\.env|tests/|bench_v1_results\.json|eval_v1_report|"
+              r"aegis_master\.sealed\.json|.*\.ledger\.sqlite3|.*\.unlock|"
+              r".*\.turns|.*\.lenses)"
+          )
+          bad = [name for name in wheel_names + sdist_names if forbidden.search(name)]
+          if bad:
+              print("Forbidden artifacts packaged:", bad)
+              sys.exit(1)
+          if not all(name in wheel_names for name in ("gatekeeper.py", "sealing.py", "lexicon_audit.py")):
+              print("Wheel missing required compatibility modules")
+              sys.exit(1)
+          if any(name.endswith("/tests/") or "/tests/" in name for name in sdist_names):
+              print("Sdist includes tests")
+              sys.exit(1)
+          print(f"Audit OK: wheel={len(wheel_names)} files, sdist={len(sdist_names)} files")
+          '@ | python -
+
+      - name: Smoke test installed wheel
+        run: |
+          $venv = Join-Path $env:RUNNER_TEMP "onyx-venv"
+          python -m venv --system-site-packages $venv
+          Get-ChildItem dist\*.whl | ForEach-Object { & "$venv\Scripts\python.exe" -m pip install --no-deps $_.FullName }
+          & "$venv\Scripts\onyx.exe" --version
+          & "$venv\Scripts\onyx.exe" --help
+          & "$venv\Scripts\python.exe" -m onyx.bench.eval_v1 --dry-run | Out-Null
