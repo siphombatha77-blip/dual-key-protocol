@@ -1,7 +1,7 @@
 # Onyx v1.0 — 90-Second Launch Demo Script
 
 Audience: terminal + Kilo Code walkthrough. Target runtime: **90 seconds**.
-**Video walkthroughs:** rendered flagship videos from I.R.I.S. Video Studio Pro — `demo/onyx_v1_demo_1080p.mp4` (89.0s, 1920x1080) and `demo/onyx_v1_teaser_1080x1920.mp4` (45.0s vertical) — with storyboards (`demo/onyx_v1_demo_90s.json`, `demo/onyx_v1_teaser_45s.json`), subtitles, posters, and the render report ([demo/IRIS_VIDEO_PRO_REPORT.md](../demo/IRIS_VIDEO_PRO_REPORT.md)); linked in the README's "Demo Videos" section and detailed in [demo/README.md](../demo/README.md).
+**Video walkthrough:** single rendered flagship video from I.R.I.S. Video Studio Pro — `demo/onyx_v1_demo_720p.mp4` (89.0s, 1280x720, 30fps) — with storyboard (`demo/onyx_v1_demo_90s.json`), subtitles (`demo/onyx_v1_demo_720p.srt`), poster (`demo/onyx_v1_demo_720p.png`), and the render report ([demo/IRIS_VIDEO_PRO_REPORT.md](../demo/IRIS_VIDEO_PRO_REPORT.md)); linked in the README's "Demo Videos" section and detailed in [demo/README.md](../demo/README.md).
 
 Use only a throwaway demo vault and **fake demo PII** (`DEMO-FAKE-SSN: 000-00-0000`). Placeholder paths use `C:\demo\onyx-demo\` on Windows or `~/onyx-demo/` on generic shells.
 

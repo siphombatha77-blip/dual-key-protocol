@@ -9,10 +9,9 @@ Onyx is the v1.0 flagship release of the Dual-Key Protocol (`dual-key-protocol` 
 
 ## Demo Videos
 
-- **Flagship demo (16:9):** [demo/onyx_v1_demo_1080p.mp4](demo/onyx_v1_demo_1080p.mp4) — 89.0s, 1920x1080, 30fps, H.264/AAC with real TTS narration (`en-ZA-LukeNeural`), 8 scenes. Storyboard: [onyx_v1_demo_90s.json](demo/onyx_v1_demo_90s.json) · Subtitles: [onyx_v1_demo_1080p.srt](demo/onyx_v1_demo_1080p.srt) · Poster: [onyx_v1_demo_1080p.png](demo/onyx_v1_demo_1080p.png).
-- **Social vertical teaser (9:16):** [demo/onyx_v1_teaser_1080x1920.mp4](demo/onyx_v1_teaser_1080x1920.mp4) — 45.0s, 1080x1920, 30fps, 6 scenes. Storyboard: [onyx_v1_teaser_45s.json](demo/onyx_v1_teaser_45s.json) · Subtitles: [onyx_v1_teaser_1080x1920.srt](demo/onyx_v1_teaser_1080x1920.srt) · Poster: [onyx_v1_teaser_1080x1920.png](demo/onyx_v1_teaser_1080x1920.png).
+- **Flagship demo:** [demo/onyx_v1_demo_720p.mp4](demo/onyx_v1_demo_720p.mp4) — 89.0s, 1280x720, 30fps, H.264 (`yuv420p`)/AAC with real TTS narration (`en-ZA-LukeNeural`), 8 scenes. Storyboard: [onyx_v1_demo_90s.json](demo/onyx_v1_demo_90s.json) · Subtitles: [onyx_v1_demo_720p.srt](demo/onyx_v1_demo_720p.srt) · Poster: [onyx_v1_demo_720p.png](demo/onyx_v1_demo_720p.png) · Report: [IRIS_VIDEO_PRO_REPORT.md](demo/IRIS_VIDEO_PRO_REPORT.md).
 
-These are **real MP4 videos** rendered by the upgraded **I.R.I.S. Video Studio Pro** pipeline with real audio narration, available in 1080p (16:9) and vertical (9:16). See [IRIS_VIDEO_PRO_REPORT.md](demo/IRIS_VIDEO_PRO_REPORT.md) for render details, hashes, and the source-to-stable file map, and [demo/README.md](demo/README.md) for playback notes.
+This is a **real MP4 video** rendered by the **I.R.I.S. Video Studio Pro** pipeline with real audio narration at 1280x720, 30 fps, standard `yuv420p`. See [IRIS_VIDEO_PRO_REPORT.md](demo/IRIS_VIDEO_PRO_REPORT.md) for render details, hashes, and the source-to-stable file map, and [demo/README.md](demo/README.md) for playback notes.
 ## What Onyx Is (and Where Confidentiality Lives)
 
 Onyx separates three concerns that are easy to conflate:
