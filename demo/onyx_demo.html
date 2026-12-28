@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'; object-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; font-src data:;">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Onyx v1.0: PGP &amp; Programmable View Keys for AI Sessions</title>
+<style>
+:root {
+  --bg: #0B0F12;
+  --panel: #12181E;
+  --elev: #182129;
+  --border: #24313D;
+  --emerald: #00E676;
+  --emerald-dim: rgba(0, 230, 118, 0.16);
+  --crimson: #DC2626;
+  --crimson-dim: rgba(220, 38, 38, 0.18);
+  --ink: #F3F7FA;
+  --ink-2: #CBD5E1;
+  --muted: #94A3B8;
+  --mono: "Cascadia Code", "Consolas", "Courier New", monospace;
+  --sans: "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 100%; height: 100%; overflow: hidden;
+  background: var(--bg); color: var(--ink);
+  font-family: var(--sans);
+  user-select: none;
+}
+.app {
+  display: grid;
+  grid-template-columns: 1fr 330px;
+  grid-template-rows: 46px 1fr;
+  width: 100vw; height: 100vh;
+}
+.app.drawer-hidden { grid-template-columns: 1fr 0px; }
+.app.drawer-hidden .drawer { display: none; }
+
+.topbar {
+  grid-column: 1 / -1;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 14px; gap: 10px;
+}
+.brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.brand-dot {
+  width: 9px; height: 9px; border-radius: 50%;
+  background: var(--emerald); box-shadow: 0 0 10px var(--emerald); flex-shrink: 0;
+}
+.brand-title { font-size: 12.5px; font-weight: 700; letter-spacing: 0.07em; white-space: nowrap; }
+.brand-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.top-actions { display: flex; align-items: center; gap: 7px; }
+.pill-btn {
+  background: var(--elev); color: var(--ink-2);
+  border: 1px solid var(--border); border-radius: 6px;
+  padding: 4px 9px; font-size: 11.5px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 5px;
+}
+.pill-btn:hover { border-color: var(--emerald); color: var(--ink); }
+.pill-btn.active { background: var(--emerald-dim); border-color: var(--emerald); color: var(--emerald); }
+
+.cinema-col {
+  display: flex; flex-direction: column;
+  min-width: 0; min-height: 0; overflow: hidden;
+  background: #070A0C;
+}
+.stage-ribbon {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; padding: 6px 16px 2px; min-height: 28px; flex-shrink: 0;
+}
+.stage-hud { display: flex; align-items: center; gap: 7px; }
+.hud-chip {
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 6px; padding: 3px 9px; font-size: 11px; font-weight: 600; color: var(--ink-2);
+}
+.hud-chip.em { border-color: rgba(0,230,118,0.5); color: var(--emerald); }
+.hud-part {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 6px;
+  padding: 3px 9px; font-size: 10.5px; letter-spacing: 0.05em;
+  color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.stage-wrap {
+  position: relative; flex: 1 1 auto; min-height: 0;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden; padding: 4px 16px 6px;
+  background: radial-gradient(circle at 50% 45%, #10171E 0%, #070A0C 80%);
+}
+
+/* Screenshot Stage */
+.shot-viewport {
+  position: relative; width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--bg); box-shadow: 0 18px 46px rgba(0,0,0,0.65);
+}
+.shot-camera {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  width: 100%; height: 100%;
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: center center;
+}
+.shot-frame { position: relative; flex-shrink: 0; line-height: 0; }
+.shot-frame img { display: block; width: 100%; height: 100%; object-fit: fill; border-radius: 4px; }
+.spot-layer { position: absolute; inset: 0; pointer-events: none; }
+.spot-dim { position: absolute; inset: 0; background: rgba(5, 8, 11, 0.30); }
+.spot-box {
+  position: absolute; border-radius: 6px; border: 2px solid var(--emerald);
+  box-shadow: 0 0 0 1px rgba(0,230,118,0.25), 0 0 18px rgba(0,230,118,0.5);
+  animation: spotPulse 2s ease-in-out infinite;
+}
+.spot-box.single { box-shadow: 0 0 0 9999px rgba(5, 8, 11, 0.50), 0 0 20px rgba(0,230,118,0.65); }
+.spot-box.crimson { border-color: var(--crimson); box-shadow: 0 0 0 1px rgba(220,38,38,0.28), 0 0 18px rgba(220,38,38,0.6); }
+.spot-box.crimson.single { box-shadow: 0 0 0 9999px rgba(5, 8, 11, 0.52), 0 0 22px rgba(220,38,38,0.72); }
+.spot-box.slate { border-color: var(--muted); }
+@keyframes spotPulse { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.2); } }
+.spot-num {
+  position: absolute; top: -8px; left: -8px; width: 17px; height: 17px; border-radius: 50%;
+  background: var(--emerald); color: #05110A; font-family: var(--mono); font-size: 10px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+}
+.spot-box.crimson .spot-num { background: var(--crimson); color: #FFF; }
+.spot-box.slate .spot-num { background: var(--muted); color: #05110A; }
+
+.pointer-cursor {
+  position: absolute; z-index: 30; pointer-events: none; width: 24px; height: 24px;
+  transform-origin: 4px 4px;
+  transition: left 0.75s cubic-bezier(0.22, 1, 0.36, 1), top 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s;
+}
+.pointer-ring {
+  position: absolute; left: -8px; top: -8px; width: 24px; height: 24px; border-radius: 50%;
+  border: 2px solid var(--emerald); animation: pingRing 1.6s ease-out infinite;
+}
+@keyframes pingRing { 0% { transform: scale(0.5); opacity: 0.95; } 100% { transform: scale(1.9); opacity: 0; } }
+
+.callout-legend { margin: 0 16px 6px; display: flex; flex-wrap: wrap; gap: 6px; }
+.callout-legend:empty { display: none; }
+.callout-pill {
+  background: var(--panel); border: 1px solid var(--emerald); border-radius: 6px;
+  padding: 4px 10px; font-size: 11.5px; font-weight: 600; color: var(--ink);
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.callout-pill.crimson { border-color: var(--crimson); color: #FCA5A5; }
+.callout-pill.slate { border-color: var(--muted); color: var(--ink-2); }
+.cp-num {
+  width: 17px; height: 17px; border-radius: 50%; flex-shrink: 0;
+  background: var(--emerald); color: #05110A; font-family: var(--mono); font-size: 10.5px; font-weight: 800;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.callout-pill.crimson .cp-num { background: var(--crimson); color: #FFF; }
+
+/* Diagram / Terminal / Code Stages */
+.diagram-stage, .terminal-stage, .code-stage {
+  width: 100%; height: 100%; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--bg); display: flex; align-items: center; justify-content: center;
+  overflow: hidden; position: relative; box-shadow: 0 18px 46px rgba(0,0,0,0.65);
+}
+.diagram-stage svg { width: 100%; height: 100%; display: block; }
+.flow-dash { stroke-dasharray: 8 6; animation: flowMove 1.4s linear infinite; }
+@keyframes flowMove { to { stroke-dashoffset: -28; } }
+
+.terminal-window, .code-window {
+  width: min(920px, 94%); max-height: 90%;
+  background: #0A0E12; border: 1px solid var(--border); border-radius: 10px;
+  box-shadow: 0 20px 52px rgba(0,0,0,0.75);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.term-head {
+  background: var(--elev); border-bottom: 1px solid var(--border);
+  padding: 8px 14px; display: flex; align-items: center; justify-content: space-between;
+}
+.term-dots { display: flex; gap: 6px; align-items: center; }
+.term-dot { width: 10px; height: 10px; border-radius: 50%; background: #334155; }
+.term-dot.g { background: var(--emerald); }
+.term-dot.r { background: var(--crimson); }
+.term-title { font-family: var(--mono); font-size: 12px; color: var(--ink-2); margin-left: 8px; }
+.term-body {
+  padding: 14px 18px; font-family: var(--mono); font-size: 13px; line-height: 1.62;
+  overflow-y: auto; user-select: text;
+}
+.tline { margin-bottom: 5px; white-space: pre-wrap; word-break: break-word; opacity: 0; animation: fadeLine 0.3s forwards; }
+@keyframes fadeLine { to { opacity: 1; } }
+.tline.comment { color: #94A3B8; font-style: italic; }
+.tline.cmd { color: #F3F7FA; }
+.tline.cmd::before { content: "PS> "; color: var(--emerald); font-weight: 700; }
+.tline.out { color: var(--emerald); padding-left: 12px; border-left: 2px solid rgba(0,230,118,0.35); }
+
+.code-body {
+  padding: 12px 0; font-family: var(--mono); font-size: 13px; line-height: 1.58;
+  overflow-y: auto; user-select: text;
+}
+.cline { display: flex; padding: 1px 16px; }
+.cline.hi { background: rgba(0, 230, 118, 0.14); border-left: 3px solid var(--emerald); }
+.cnum { width: 34px; color: #64748B; flex-shrink: 0; text-align: right; padding-right: 12px; user-select: none; }
+.ctxt { white-space: pre-wrap; word-break: break-word; color: var(--ink); }
+.code-caption {
+  padding: 8px 16px; border-top: 1px solid var(--border);
+  background: var(--elev); font-size: 12px; color: var(--emerald); font-weight: 600;
+}
+
+/* Typewriter Bar */
+.typewriter-bar {
+  margin: 0 16px 7px;
+  background: linear-gradient(180deg, rgba(18,24,30,0.97), rgba(11,15,18,0.98));
+  border: 1px solid var(--border); border-left: 3.5px solid var(--emerald);
+  border-radius: 8px; padding: 10px 15px; min-height: 80px;
+  display: flex; flex-direction: column; justify-content: center;
+}
+.tw-meta { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; gap: 10px; }
+.tw-title { font-size: 12.5px; font-weight: 700; color: var(--emerald); }
+.tw-beat-bar { width: 130px; height: 4px; background: #1E293B; border-radius: 2px; overflow: hidden; }
+.tw-beat-fill { height: 100%; width: 0%; background: var(--emerald); }
+.tw-text { font-size: 15px; line-height: 1.5; color: var(--ink); user-select: text; }
+.tw-cursor {
+  display: inline-block; width: 8px; height: 14px; background: var(--emerald);
+  margin-left: 3px; vertical-align: -2px; animation: blink 0.8s step-end infinite;
+}
+@keyframes blink { 50% { opacity: 0; } }
+.tw-paused-badge {
+  display: none; font-size: 10.5px; font-weight: 700; color: var(--emerald);
+  background: var(--emerald-dim); border: 1px solid rgba(0,230,118,0.4);
+  padding: 2px 7px; border-radius: 4px;
+}
+.tw-paused-badge.show { display: inline-block; }
+
+/* Dual-Layer Teaching Dock */
+.teach-dock { margin: 0 16px 7px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.teach-dock.hidden { display: none; }
+.tcard { background: var(--panel); border: 1px solid var(--border); border-radius: 7px; padding: 7px 10px; min-width: 0; }
+.tcard-k { font-size: 9.8px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; margin-bottom: 3px; }
+.tcard-k.em { color: var(--emerald); }
+.tcard-k.ink { color: #CBD5E1; }
+.tcard-k.cr { color: #F87171; }
+.tcard-v { font-size: 11.8px; line-height: 1.4; color: var(--ink-2); user-select: text; }
+
+/* Unified YouTube Scrubber */
+.player-bar { background: var(--panel); border-top: 1px solid var(--border); padding: 7px 16px 9px; }
+.yt-scrubber-wrap { position: relative; padding: 5px 0 8px; cursor: pointer; }
+.yt-chapters { display: flex; gap: 2px; height: 7px; width: 100%; transition: height 0.15s; }
+.yt-scrubber-wrap:hover .yt-chapters { height: 10px; }
+.yt-seg { position: relative; height: 100%; background: #24313D; border-radius: 2px; overflow: hidden; }
+.yt-seg-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; background: var(--emerald); }
+.yt-tooltip {
+  position: absolute; bottom: 20px; transform: translateX(-50%);
+  background: rgba(11, 15, 18, 0.96); color: var(--ink);
+  border: 1px solid var(--emerald); border-radius: 6px; padding: 4px 9px;
+  font-size: 11.5px; white-space: nowrap; pointer-events: none; opacity: 0; z-index: 40;
+}
+.yt-tooltip.show { opacity: 1; }
+.yt-tooltip strong { color: var(--emerald); font-family: var(--mono); margin-right: 6px; }
+
+.controls-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.ctrl-left, .ctrl-right { display: flex; align-items: center; gap: 6px; }
+.cbtn {
+  background: var(--elev); color: var(--ink); border: 1px solid var(--border);
+  border-radius: 6px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.cbtn:hover { border-color: var(--emerald); }
+.cbtn.play-primary { background: var(--emerald); color: #05110A; border-color: var(--emerald); min-width: 90px; }
+.cbtn.active { background: var(--emerald-dim); border-color: var(--emerald); color: var(--emerald); }
+.time-readout { font-family: var(--mono); font-size: 12px; padding: 0 6px; white-space: nowrap; }
+.time-readout span { color: var(--muted); }
+select.pace-sel { background: var(--elev); color: var(--ink); border: 1px solid var(--border); border-radius: 6px; padding: 4px 7px; font-size: 12px; }
+
+/* Drawer */
+.drawer { background: var(--panel); border-left: 1px solid var(--border); display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.drawer-tabs { display: grid; grid-template-columns: 1fr 1fr 1fr; border-bottom: 1px solid var(--border); background: #0E1419; }
+.dtab { background: transparent; color: var(--muted); border: none; padding: 9px 6px; font-size: 11.5px; font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent; }
+.dtab.active { color: var(--emerald); border-bottom-color: var(--emerald); background: var(--panel); }
+.drawer-body { flex: 1 1 auto; overflow-y: auto; padding: 10px; }
+.part-hdr { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; color: var(--muted); margin: 11px 4px 5px; text-transform: uppercase; }
+.part-hdr:first-child { margin-top: 2px; }
+.ch-item { background: var(--elev); border: 1px solid var(--border); border-radius: 7px; padding: 7px 9px; margin-bottom: 6px; cursor: pointer; }
+.ch-item:hover { border-color: rgba(0,230,118,0.5); }
+.ch-item.active { border-color: var(--emerald); background: rgba(0, 230, 118, 0.1); }
+.ch-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2px; }
+.ch-num { font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--emerald); }
+.ch-time { font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
+.ch-title { font-size: 12px; font-weight: 600; color: var(--ink); line-height: 1.3; }
+.ch-beats { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+
+.search-input { width: 100%; background: var(--bg); color: var(--ink); border: 1px solid var(--border); border-radius: 6px; padding: 7px 9px; font-size: 12px; margin-bottom: 9px; }
+.s-hit { background: var(--elev); border: 1px solid var(--border); border-radius: 7px; padding: 7px 9px; margin-bottom: 6px; cursor: pointer; }
+.s-hit:hover { border-color: var(--emerald); }
+.s-hit-head { font-size: 10.5px; color: var(--emerald); font-family: var(--mono); }
+.s-hit-title { font-size: 12px; font-weight: 600; color: var(--ink); }
+.s-hit-snip { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.cs-card { background: var(--elev); border: 1px solid var(--border); border-radius: 7px; padding: 8px 10px; margin-bottom: 8px; }
+.cs-card h4 { font-size: 11px; color: var(--emerald); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.05em; }
+.cs-row { font-size: 11.5px; color: var(--ink-2); margin-bottom: 4px; line-height: 1.4; user-select: text; }
+
+/* Cover Overlay */
+.cover-overlay {
+  position: fixed; inset: 0; z-index: 100;
+  background: radial-gradient(circle at 50% 35%, rgba(16, 26, 33, 0.96), rgba(7, 10, 12, 0.985));
+  display: flex; align-items: center; justify-content: center; padding: 24px;
+}
+.cover-overlay.hidden { display: none; }
+.cover-card {
+  max-width: 740px; width: 100%; background: var(--panel);
+  border: 1px solid var(--border); border-top: 3px solid var(--emerald);
+  border-radius: 14px; padding: 30px 32px; box-shadow: 0 28px 80px rgba(0,0,0,0.85);
+}
+.cover-badge {
+  display: inline-block; font-size: 10.5px; font-weight: 700; letter-spacing: 0.09em;
+  color: var(--emerald); background: var(--emerald-dim); border: 1px solid rgba(0,230,118,0.4);
+  padding: 4px 10px; border-radius: 999px; margin-bottom: 12px;
+}
+.cover-card h1 { font-size: 26px; line-height: 1.22; margin-bottom: 10px; color: var(--ink); }
+.cover-card p { font-size: 14px; line-height: 1.56; color: var(--ink-2); margin-bottom: 18px; }
+.cover-stats { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.stat-pill { background: var(--elev); border: 1px solid var(--border); border-radius: 7px; padding: 6px 11px; font-size: 12px; }
+.stat-pill strong { color: var(--emerald); font-family: var(--mono); }
+.cover-cta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.btn-big {
+  background: var(--emerald); color: #05110A; border: none; border-radius: 8px;
+  padding: 12px 22px; font-size: 14.5px; font-weight: 800; cursor: pointer;
+}
+.btn-ghost {
+  background: var(--elev); color: var(--ink-2); border: 1px solid var(--border);
+  border-radius: 8px; padding: 11px 15px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+}
+.btn-ghost:hover { border-color: var(--emerald); color: var(--ink); }
+@media (max-width: 1050px) { .app { grid-template-columns: 1fr 260px; } }
+@media (max-width: 780px) { .teach-dock { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<div class="cover-overlay" id="coverOverlay">
+  <div class="cover-card">
+    <div class="cover-badge">GENERATED BY I.R.I.S. VIDEO STUDIO · 100% OFFLINE</div>
+    <h1 id="coverTitle"></h1>
+    <p id="coverSub"></p>
+    <div class="cover-stats" id="coverStats"></div>
+    <div class="cover-cta">
+      <button class="btn-big" id="btnStartFull">&#9654; Play Full Tutorial</button>
+      <button class="btn-ghost" id="btnStartStep">Step-by-Step Study Mode</button>
+    </div>
+  </div>
+</div>
+
+<div class="app" id="appRoot">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <div class="brand-title">I.R.I.S. VIDEO STUDIO</div>
+      <div class="brand-sub" id="topSubtitle"></div>
+    </div>
+    <div class="top-actions">
+      <button class="pill-btn active" id="btnDockToggle">Teaching Cards</button>
+      <button class="pill-btn" id="btnSfxToggle">Sound FX: Off</button>
+      <button class="pill-btn active" id="btnDrawerToggle">Chapters</button>
+      <button class="pill-btn" id="btnFullscreen">Fullscreen</button>
+    </div>
+  </header>
+
+  <main class="cinema-col">
+    <div class="stage-ribbon">
+      <div class="stage-hud">
+        <div class="hud-chip em" id="hudCh">CH 01</div>
+        <div class="hud-chip" id="hudBeat">Step 1 / 1</div>
+      </div>
+      <div class="hud-part" id="hudPart">PART I</div>
+    </div>
+
+    <div class="stage-wrap">
+      <div class="shot-viewport" id="shotViewport" style="display:none;">
+        <div class="shot-camera" id="shotCamera">
+          <div class="shot-frame" id="shotFrame">
+            <img id="stageImg" src="" alt="Screenshot">
+            <div class="spot-layer" id="spotLayer"></div>
+            <div class="pointer-cursor" id="pointerCursor" style="opacity:0;left:50%;top:50%;">
+              <div class="pointer-ring"></div>
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="#00E676" stroke="#05110A" stroke-width="1.6"><path d="M4 2l16 9-7 2-3 8z"/></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="diagram-stage" id="diagramStage" style="display:none;"></div>
+
+      <div class="terminal-stage" id="terminalStage" style="display:none;">
+        <div class="terminal-window">
+          <div class="term-head">
+            <div style="display:flex;align-items:center;">
+              <div class="term-dots"><span class="term-dot r"></span><span class="term-dot"></span><span class="term-dot g"></span></div>
+              <span class="term-title" id="termTitle">Terminal</span>
+            </div>
+            <button class="pill-btn" id="btnCopyTerm">Copy Commands</button>
+          </div>
+          <div class="term-body" id="termBody"></div>
+        </div>
+      </div>
+
+      <div class="code-stage" id="codeStage" style="display:none;">
+        <div class="code-window">
+          <div class="term-head">
+            <div style="display:flex;align-items:center;">
+              <div class="term-dots"><span class="term-dot r"></span><span class="term-dot"></span><span class="term-dot g"></span></div>
+              <span class="term-title" id="codeFilename">example.py</span>
+            </div>
+            <button class="pill-btn" id="btnCopyCode">Copy Code</button>
+          </div>
+          <div class="code-body" id="codeBody"></div>
+          <div class="code-caption" id="codeCaption"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout-legend" id="calloutLegend"></div>
+
+    <section class="typewriter-bar">
+      <div class="tw-meta">
+        <div style="display:flex;align-items:center;gap:9px;">
+          <span class="tw-title" id="twTitle"></span>
+          <span class="tw-paused-badge" id="twPausedBadge">PAUSED - Press Space or Right Arrow</span>
+        </div>
+        <div class="tw-beat-bar"><div class="tw-beat-fill" id="twBeatFill"></div></div>
+      </div>
+      <div class="tw-text"><span id="twText"></span><span class="tw-cursor" id="twCursor"></span></div>
+    </section>
+
+    <section class="teach-dock" id="teachDock">
+      <div class="tcard"><div class="tcard-k em">Simple Analogy</div><div class="tcard-v" id="cardAnalogy"></div></div>
+      <div class="tcard"><div class="tcard-k ink">Under the Hood</div><div class="tcard-v" id="cardTech"></div></div>
+      <div class="tcard"><div class="tcard-k cr">Why It Matters</div><div class="tcard-v" id="cardWhy"></div></div>
+    </section>
+
+    <footer class="player-bar">
+      <div class="yt-scrubber-wrap" id="ytScrubber">
+        <div class="yt-tooltip" id="ytTooltip"><strong>00:00</strong><span>Chapter</span></div>
+        <div class="yt-chapters" id="ytChapters"></div>
+      </div>
+      <div class="controls-row">
+        <div class="ctrl-left">
+          <button class="cbtn play-primary" id="btnPlay">&#9654; Play</button>
+          <button class="cbtn" id="btnPrev">&#9664; Prev</button>
+          <button class="cbtn" id="btnNext">Next &#9654;</button>
+          <div class="time-readout" id="timeReadout">00:00 <span>/ 00:00</span></div>
+        </div>
+        <div class="ctrl-right">
+          <button class="cbtn" id="btnStepMode">Step Pause: Off</button>
+          <select class="pace-sel" id="paceSel">
+            <option value="0.75">0.75x Study</option>
+            <option value="1" selected>1.0x Normal</option>
+            <option value="1.25">1.25x Brisk</option>
+            <option value="1.5">1.5x Fast</option>
+            <option value="2">2.0x Skim</option>
+          </select>
+          <button class="cbtn" id="btnPrevCh">&laquo; Ch</button>
+          <button class="cbtn" id="btnNextCh">Ch &raquo;</button>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <aside class="drawer" id="drawer">
+    <div class="drawer-tabs">
+      <button class="dtab active" data-dtab="chapters" id="dtabCh">Chapters</button>
+      <button class="dtab" data-dtab="search">Search</button>
+      <button class="dtab" data-dtab="cheat">Cheat Sheet</button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+</div>
+
+<script>
+const STORYBOARD = {"video_title": "Onyx v1.0: PGP & Programmable View Keys for AI Sessions", "video_subtitle": "Master the dual-key protocol to encrypt AI sessions with compartmentalized view keys and revocable Biscuit lenses.", "cheat_sheet": [{"heading": "Core Configuration", "items": ["Package: dual-key-protocol==1.0.0", "CLI: onyx", "Path: C:\\Users\\Sipho\\Documents\\Projects\\Dual-key-protocol", "Crypto: HKDF-SHA256, AES-256-GCM, Argon2id m=64MiB t=3 p=4", "Recovery: SLIP-0039 2-of-3"]}, {"heading": "Compartments and AAD", "items": ["Compartments: meta_audit, summary_public, redacted_diff, full_reasoning, raw_pii_vault", "AAD: {v:2, sid, turn, comp, sym_sha256}", "Obsidian Codex: Optional compression/UI only, NOT encryption"]}, {"heading": "MCP Tools and CLI", "items": ["Tools: codex_status, seal_turn, render_view, mint_subseal, revoke_seal", "Demo flow: fake PII in raw_pii_vault, summary Lens only, raw_pii denied, revoke->SEAL_REVOKED", "Verification: 1024 tests, 490/490 calls, parity 1.0, 0 leaks"]}], "modules": [{"id": "m01", "num": 1, "part": "PART I: FOUNDATIONS", "title": "Onyx Architecture and Key Tree", "subtitle": "Understand the HKDF-SHA256 key tree and the five confidentiality compartments.", "startSec": 0.0, "duration": 74.6, "endSec": 74.6, "beats": [{"title": "The Onyx Key Tree", "narration": "Onyx uses a HKDF-SHA256 key tree to derive every compartment key from one root secret. This means you never store five separate keys. You store one root and derive children on demand. It keeps the local-first design simple and ensures that compromising one leaf does not expose the root or sibling compartments.", "analogy": "Think of a master key that cuts specific sub-keys for each room in a house.", "technical": "HKDF-SHA256 expands a root secret into compartment-specific keys using unique context strings.", "why": "A single root secret reduces storage risk while maintaining strict cryptographic separation between data layers.", "visual": {"kind": "pipeline", "headline": "HKDF-SHA256 KEY DERIVATION TREE", "steps": [{"title": "Root Secret", "bullets": ["Single master seed", "Stored locally", "Never exported"], "tone": "slate"}, {"title": "HKDF Expand", "bullets": ["SHA-256 based", "Context strings", "Deterministic output"], "tone": "emerald"}, {"title": "Compartment Keys", "bullets": ["Five derived keys", "AES-256-GCM ready", "Isolated per leaf"], "tone": "emerald"}], "bottom": {"title": "Key Tree Rule", "bullets": ["One root, many leaves", "No cross-compartment access"]}}, "duration": 24.5, "startSec": 0.0, "endSec": 24.5, "globalIdx": 0, "modId": "m01", "modNum": 1, "modTitle": "Onyx Architecture and Key Tree", "modPart": "PART I: FOUNDATIONS", "beatInMod": 1, "modBeatCount": 3}, {"title": "The Five Compartments", "narration": "Onyx splits AI session data into five confidentiality compartments. meta_audit holds session logs, summary_public is safe for sharing, redacted_diff shows changes without secrets, full_reasoning contains the model chain, and raw_pii_vault stores sensitive user data. Each uses AES-256-GCM with AAD to bind ciphertext to its compartment ID.", "analogy": "Like a filing cabinet with five drawers, each locked with a different key derived from the same master.", "technical": "AES-256-GCM provides authenticated encryption with associated data for compartment integrity.", "why": "Granular compartments prevent accidental exposure of PII when sharing summaries or audit logs.", "visual": {"kind": "grid_4", "headline": "FIVE CONFIDENTIALITY COMPARTMENTS", "cards": [{"title": "meta_audit", "bullets": ["Session logs", "Access records", "Internal use"], "tone": "slate"}, {"title": "summary_public", "bullets": ["Shareable overview", "No secrets", "Safe export"], "tone": "emerald"}, {"title": "redacted_diff", "bullets": ["Changes only", "PII masked", "Review safe"], "tone": "emerald"}, {"title": "full_reasoning", "bullets": ["Model chain", "Internal logic", "Restricted"], "tone": "crimson"}]}, "duration": 25.4, "startSec": 24.5, "endSec": 49.9, "globalIdx": 1, "modId": "m01", "modNum": 1, "modTitle": "Onyx Architecture and Key Tree", "modPart": "PART I: FOUNDATIONS", "beatInMod": 2, "modBeatCount": 3}, {"title": "raw_pii_vault Protection", "narration": "The raw_pii_vault is the most sensitive compartment. It stores actual personally identifiable information and is never rendered by default. Access requires explicit lens approval and the correct derived key. Obsidian Codex may compress UI views but never touches encryption keys or vault contents.", "analogy": "A safe inside the filing cabinet that only opens with a special biometric key.", "technical": "Vault data is encrypted with a unique leaf key and bound to the raw_pii_vault AAD context.", "why": "Isolating PII ensures that even if other compartments are accessed, sensitive user data remains cryptographically sealed.", "visual": {"kind": "layers", "headline": "RAW_PII_VAULT ISOLATION", "layers": [{"title": "Encryption Layer", "detail": "AES-256-GCM with compartment AAD", "tone": "crimson"}, {"title": "Key Derivation", "detail": "HKDF-SHA256 leaf key from root", "tone": "emerald"}, {"title": "Access Control", "detail": "Lens approval required for read", "tone": "slate"}]}, "duration": 24.7, "startSec": 49.9, "endSec": 74.6, "globalIdx": 2, "modId": "m01", "modNum": 1, "modTitle": "Onyx Architecture and Key Tree", "modPart": "PART I: FOUNDATIONS", "beatInMod": 3, "modBeatCount": 3}]}, {"id": "m02", "num": 2, "part": "PART I: FOUNDATIONS", "title": "Lenses: Biscuit Gatekeepers vs Offline Bundles", "subtitle": "Compare revocable Biscuit seals with advisory-expiry offline bundles for session access.", "startSec": 74.6, "duration": 71.3, "endSec": 145.9, "beats": [{"title": "Biscuit Gatekeeper Seals", "narration": "Biscuit seals are revocable access tokens for Onyx sessions. They carry caveats that define what a holder can view. Because they are checked against a live seal registry, you can revoke a seal instantly. This makes them ideal for collaborative sessions where access must be terminated quickly.", "analogy": "A keycard that security can deactivate the moment an employee leaves the building.", "technical": "Biscuit tokens use Datalog-based caveats and are validated via the revoke_seal MCP tool.", "why": "Revocation provides active control over session access after a token has been issued.", "visual": {"kind": "terminal", "title": "Revoke a Biscuit Seal", "lines": [{"kind": "comment", "text": "# Revoke access immediately"}, {"kind": "cmd", "text": "onyx revoke-seal --seal-id biscuit_abc123"}, {"kind": "out", "text": "SEAL_REVOKED: biscuit_abc123"}]}, "duration": 24.4, "startSec": 74.6, "endSec": 99.0, "globalIdx": 3, "modId": "m02", "modNum": 2, "modTitle": "Lenses: Biscuit Gatekeepers vs Offline Bundles", "modPart": "PART I: FOUNDATIONS", "beatInMod": 1, "modBeatCount": 3}, {"title": "Offline Bundles", "narration": "Offline bundles are self-contained session packages with advisory expiry dates. They do not require a live server to validate. Once minted, the bundle carries its own expiration metadata. This is perfect for air-gapped environments or when you need to share session data without ongoing connectivity.", "analogy": "A sealed letter with a 'best before' date printed on the envelope.", "technical": "Bundles embed expiry timestamps and are validated locally without a seal registry lookup.", "why": "Advisory expiry enables access in disconnected environments where real-time revocation is impossible.", "visual": {"kind": "comparison", "headline": "BISCUIT VS OFFLINE BUNDLE", "left": {"title": "Biscuit Gatekeeper", "bullets": ["Revocable anytime", "Requires registry", "Live validation"], "tone": "emerald"}, "right": {"title": "Offline Bundle", "bullets": ["Advisory expiry", "No server needed", "Self-contained"], "tone": "crimson"}, "bottom": {"title": "Use Case", "bullets": ["Biscuit: Team collaboration", "Bundle: Air-gapped transfer"]}}, "duration": 23.3, "startSec": 99.0, "endSec": 122.3, "globalIdx": 4, "modId": "m02", "modNum": 2, "modTitle": "Lenses: Biscuit Gatekeepers vs Offline Bundles", "modPart": "PART I: FOUNDATIONS", "beatInMod": 2, "modBeatCount": 3}, {"title": "Minting and Rendering Views", "narration": "The mint_subseal tool creates derived access rights from an existing seal. render_view then decrypts the requested compartment using the lens key. If you request raw_pii_vault with a summary-only lens, Onyx denies access. This enforces least-privilege at the cryptographic layer, not just the UI layer.", "analogy": "A photocopy permission that only allows you to copy specific pages, not the whole book.", "technical": "render_view checks lens permissions against compartment keys before performing AES-256-GCM decryption.", "why": "Cryptographic enforcement prevents accidental data leaks even if the UI is bypassed.", "visual": {"kind": "pipeline", "headline": "VIEW RENDERING FLOW", "steps": [{"title": "mint_subseal", "bullets": ["Derive sub-seal", "Set caveats", "Issue token"], "tone": "emerald"}, {"title": "render_view", "bullets": ["Check lens rights", "Decrypt compartment", "Return view"], "tone": "slate"}, {"title": "Access Result", "bullets": ["Granted or denied", "No partial leaks", "Audit logged"], "tone": "crimson"}], "bottom": {"title": "Security Guarantee", "bullets": ["Lens limits cryptographic access", "UI cannot override crypto"]}}, "duration": 23.6, "startSec": 122.3, "endSec": 145.9, "globalIdx": 5, "modId": "m02", "modNum": 2, "modTitle": "Lenses: Biscuit Gatekeepers vs Offline Bundles", "modPart": "PART I: FOUNDATIONS", "beatInMod": 3, "modBeatCount": 3}]}, {"id": "m03", "num": 3, "part": "PART II: IMPLEMENTATION", "title": "MCP Tool Integration and CLI Workflow", "subtitle": "Execute the five MCP tools and CLI commands to manage seals and views.", "startSec": 145.9, "duration": 83.4, "endSec": 229.3, "beats": [{"title": "The Five MCP Tools over Stdio", "narration": "Onyx exposes five Model Context Protocol tools over local stdio so AI agents never touch raw keys. You start with codex_status to check readiness, call seal_turn to encrypt a session turn into five compartments, and use render_view to decrypt only what a Lens permits. When sharing, mint_subseal creates scoped access, and revoke_seal kills it.", "analogy": "Think of these five tools as a bank teller window: you pass requests through the slot, and the vault never leaves the back room.", "technical": "The MCP server runs over stdio in dual-key-protocol==1.0.0, routing codex_status, seal_turn, render_view, mint_subseal, and revoke_seal to Aegis Seal v2.", "why": "Keeping crypto behind MCP tools prevents prompt-injected agents from reading raw_pii_vault or exfiltrating master keys.", "visual": {"kind": "pipeline", "headline": "FIVE MCP TOOLS IN THE ONYX STDIO LIFECYCLE", "steps": [{"title": "codex_status", "bullets": ["Verify local vault state", "Check active seal version"], "tone": "slate"}, {"title": "seal_turn", "bullets": ["AES-256-GCM with AAD", "Splits into 5 compartments"], "tone": "emerald"}, {"title": "render_view", "bullets": ["Enforce Biscuit Lens scope", "Deny unauthorized tiers"], "tone": "emerald"}, {"title": "mint & revoke", "bullets": ["mint_subseal for sharing", "revoke_seal -> SEAL_REVOKED"], "tone": "crimson"}], "bottom": {"title": "Local-First Transport", "bullets": ["Zero network sockets: all five tools run over MCP stdio"]}}, "duration": 28.3, "startSec": 145.9, "endSec": 174.2, "globalIdx": 6, "modId": "m03", "modNum": 3, "modTitle": "MCP Tool Integration and CLI Workflow", "modPart": "PART II: IMPLEMENTATION", "beatInMod": 1, "modBeatCount": 3}, {"title": "CLI Workflow with Onyx", "narration": "Alongside MCP, the onyx CLI gives builders direct control from PowerShell or any terminal. You can inspect your environment, seal a session turn with fake PII in raw_pii_vault, and render a public summary view in seconds. This local-first workflow lets you test compartment boundaries before wiring an AI client.", "analogy": "The CLI is your manual multimeter: you test every circuit on the bench before plugging it into the main rig.", "technical": "The onyx entrypoint in dual-key-protocol==1.0.0 wraps the same HKDF-SHA256 key tree and Aegis Seal v2 engine used by the MCP server.", "why": "Testing seal and view commands directly in the terminal catches misconfigured Lenses before production.", "visual": {"kind": "terminal", "title": "PowerShell - Onyx CLI Workflow", "lines": [{"kind": "comment", "text": "# 1. Check local Onyx status and version"}, {"kind": "cmd", "text": "onyx status"}, {"kind": "out", "text": "Onyx v1.0.0 (dual-key-protocol) | Aegis Seal v2 | Ready"}, {"kind": "comment", "text": "# 2. Seal a turn with fake PII in raw_pii_vault"}, {"kind": "cmd", "text": "onyx seal --input turn_demo.json --out session.seal"}, {"kind": "out", "text": "Sealed 5 compartments | seal_id=sl_9f2a"}, {"kind": "comment", "text": "# 3. Render only the summary_public compartment"}, {"kind": "cmd", "text": "onyx view --seal session.seal --lens summary_only"}, {"kind": "out", "text": "[summary_public] User requested password reset."}]}, "duration": 27.6, "startSec": 174.2, "endSec": 201.8, "globalIdx": 7, "modId": "m03", "modNum": 3, "modTitle": "MCP Tool Integration and CLI Workflow", "modPart": "PART II: IMPLEMENTATION", "beatInMod": 2, "modBeatCount": 3}, {"title": "Minting Subseals and Revoking Access", "narration": "When you need to share a session with a teammate or auditor, you never hand over your root key. Instead, you call mint_subseal to issue a Biscuit-gated Lens with strict compartment limits. If that token leaks or the audit ends, calling revoke_seal immediately invalidates it, returning SEAL_REVOKED on any future read.", "analogy": "Minting a subseal is like issuing a hotel keycard for one floor that the front desk can deactivate in one click.", "technical": "Biscuit gatekeeper Lenses support active revocation via revoke_seal, unlike offline bundles which only carry advisory expiry timestamps.", "why": "Active revocation guarantees that compromised or expired view keys cannot decrypt even previously sealed turns.", "visual": {"kind": "code_walkthrough", "filename": "onyx/__init__.py", "lines": ["subseal = mcp.call('mint_subseal', {", "    'seal_id': 'sl_9f2a',", "    'compartments': ['meta_audit', 'summary_public']", "})", "mcp.call('revoke_seal', {'seal_id': 'sl_9f2a'})", "res = mcp.call('render_view', {'seal_id': 'sl_9f2a'})", "# Returns: {'error': 'SEAL_REVOKED'}"], "highlight_lines": [5, 6, 7], "caption": "Revoking a seal immediately blocks render_view with SEAL_REVOKED."}, "duration": 27.5, "startSec": 201.8, "endSec": 229.3, "globalIdx": 8, "modId": "m03", "modNum": 3, "modTitle": "MCP Tool Integration and CLI Workflow", "modPart": "PART II: IMPLEMENTATION", "beatInMod": 3, "modBeatCount": 3}]}, {"id": "m04", "num": 4, "part": "PART II: IMPLEMENTATION", "title": "Security Verification and Day-1 Deployment", "subtitle": "Run verification reports, handle PII denial, and deploy the local-first build.", "startSec": 229.3, "duration": 80.6, "endSec": 309.9, "beats": [{"title": "PII Denial and Lens Enforcement Demo", "narration": "Let us trace the core security demo: we place fake PII inside raw_pii_vault and seal the turn. When an agent holds a summary Lens, render_view returns summary_public cleanly, but requesting raw_pii_vault is hard-denied. Once we revoke the seal, even the summary Lens is blocked with SEAL_REVOKED.", "analogy": "A visitor badge opens the lobby door, bounces off the server room, and stops working at the front gate once deactivated.", "technical": "Each compartment uses a distinct HKDF-SHA256 subkey and AES-256-GCM AAD tag, so a summary Lens lacks the cryptographic key for raw_pii_vault.", "why": "Cryptographic enforcement ensures that even a compromised UI or Obsidian Codex layer cannot leak raw PII.", "visual": {"kind": "comparison", "headline": "SUMMARY LENS VS. UNAUTHORIZED PII & REVOKED SEALS", "left": {"title": "Allowed: Summary Lens", "bullets": ["Reads meta_audit metadata", "Reads summary_public text", "Verified by AES-256-GCM AAD"], "tone": "emerald"}, "right": {"title": "Denied: PII & Revoked", "bullets": ["raw_pii_vault -> Access Denied", "No HKDF key for PII tier", "Post-revoke -> SEAL_REVOKED"], "tone": "crimson"}, "bottom": {"title": "Zero-Leak Guarantee", "bullets": ["Obsidian Codex is optional UI only; Aegis Seal v2 holds all crypto"]}}, "duration": 26.6, "startSec": 229.3, "endSec": 255.9, "globalIdx": 9, "modId": "m04", "modNum": 4, "modTitle": "Security Verification and Day-1 Deployment", "modPart": "PART II: IMPLEMENTATION", "beatInMod": 1, "modBeatCount": 3}, {"title": "Verification Reports and Benchmarks", "narration": "Before shipping v1.0, every claim is backed by four workspace reports. The v1_verification_report.md confirms 1024 passing tests, while v1_live_eval_report.md records 490 out of 490 successful MCP calls. Meanwhile, v1_final_benchmark_report.md proves 1.0 parity across views with zero leaks detected.", "analogy": "Think of these four reports as the pre-flight checklist: every gauge is green before the plane leaves the runway.", "technical": "Automated suites validate Argon2id key derivation, HKDF-SHA256 compartment isolation, and Biscuit revocation across 1024 unit and 490 live MCP tests.", "why": "Hard numbers give teams confidence that local-first encryption adds minimal overhead without sacrificing compartment isolation.", "visual": {"kind": "grid_4", "headline": "ONYX V1.0 VERIFICATION & BENCHMARK RESULTS", "cards": [{"title": "v1_verification_report.md", "bullets": ["1024 / 1024 tests passing", "Argon2id & HKDF verified"], "tone": "emerald"}, {"title": "v1_live_eval_report.md", "bullets": ["490 / 490 MCP calls passed", "All 5 stdio tools tested"], "tone": "emerald"}, {"title": "v1_final_benchmark_report.md", "bullets": ["Parity score: 1.0", "0 leaks across compartments"], "tone": "emerald"}, {"title": "v1_release_build_report.md", "bullets": ["dual-key-protocol==1.0.0", "Clean wheel & CLI build"], "tone": "slate"}]}, "duration": 26.1, "startSec": 255.9, "endSec": 282.0, "globalIdx": 10, "modId": "m04", "modNum": 4, "modTitle": "Security Verification and Day-1 Deployment", "modPart": "PART II: IMPLEMENTATION", "beatInMod": 2, "modBeatCount": 3}, {"title": "Day-1 Local-First Deployment", "narration": "Deploying Onyx v1.0 on Day 1 takes three commands. Install dual-key-protocol==1.0.0 from your verified wheel, confirm the build artifacts against v1_packaging_report.md, and launch the MCP stdio server for your AI client. Avoid running unpinned dev branches in production, and keep Argon2id parameters tuned for your local hardware.", "analogy": "Shipping Day 1 is like bolting a pre-tested safe to your floor: install the pinned package, verify the seal, and start locking turns.", "technical": "Pin dual-key-protocol==1.0.0 so Aegis Seal v2, HKDF-SHA256, and the onyx CLI entrypoint match v1_packaging_report.md.", "why": "A pinned, local-first deployment eliminates cloud key custody risks from the very first AI session.", "visual": {"kind": "terminal", "title": "PowerShell - Day-1 Deployment", "lines": [{"kind": "comment", "text": "# 1. Install pinned v1.0.0 release package"}, {"kind": "cmd", "text": "pip install dual-key-protocol==1.0.0"}, {"kind": "out", "text": "Successfully installed dual-key-protocol-1.0.0"}, {"kind": "comment", "text": "# 2. Verify CLI and start MCP stdio server"}, {"kind": "cmd", "text": "onyx mcp --stdio"}, {"kind": "out", "text": "Onyx MCP stdio listening | 5 tools active | 0 leaks"}]}, "duration": 27.9, "startSec": 282.0, "endSec": 309.9, "globalIdx": 11, "modId": "m04", "modNum": 4, "modTitle": "Security Verification and Day-1 Deployment", "modPart": "PART II: IMPLEMENTATION", "beatInMod": 3, "modBeatCount": 3}]}], "generated_at": "2026-12-28 21:24"};
+const COURSE_MODULES = STORYBOARD.modules || [];
+const FLAT_BEATS = [{"title": "The Onyx Key Tree", "narration": "Onyx uses a HKDF-SHA256 key tree to derive every compartment key from one root secret. This means you never store five separate keys. You store one root and derive children on demand. It keeps the local-first design simple and ensures that compromising one leaf does not expose the root or sibling compartments.", "analogy": "Think of a master key that cuts specific sub-keys for each room in a house.", "technical": "HKDF-SHA256 expands a root secret into compartment-specific keys using unique context strings.", "why": "A single root secret reduces storage risk while maintaining strict cryptographic separation between data layers.", "visual": {"kind": "pipeline", "headline": "HKDF-SHA256 KEY DERIVATION TREE", "steps": [{"title": "Root Secret", "bullets": ["Single master seed", "Stored locally", "Never exported"], "tone": "slate"}, {"title": "HKDF Expand", "bullets": ["SHA-256 based", "Context strings", "Deterministic output"], "tone": "emerald"}, {"title": "Compartment Keys", "bullets": ["Five derived keys", "AES-256-GCM ready", "Isolated per leaf"], "tone": "emerald"}], "bottom": {"title": "Key Tree Rule", "bullets": ["One root, many leaves", "No cross-compartment access"]}}, "duration": 24.5, "startSec": 0.0, "endSec": 24.5, "globalIdx": 0, "modId": "m01", "modNum": 1, "modTitle": "Onyx Architecture and Key Tree", "modPart": "PART I: FOUNDATIONS", "beatInMod": 1, "modBeatCount": 3}, {"title": "The Five Compartments", "narration": "Onyx splits AI session data into five confidentiality compartments. meta_audit holds session logs, summary_public is safe for sharing, redacted_diff shows changes without secrets, full_reasoning contains the model chain, and raw_pii_vault stores sensitive user data. Each uses AES-256-GCM with AAD to bind ciphertext to its compartment ID.", "analogy": "Like a filing cabinet with five drawers, each locked with a different key derived from the same master.", "technical": "AES-256-GCM provides authenticated encryption with associated data for compartment integrity.", "why": "Granular compartments prevent accidental exposure of PII when sharing summaries or audit logs.", "visual": {"kind": "grid_4", "headline": "FIVE CONFIDENTIALITY COMPARTMENTS", "cards": [{"title": "meta_audit", "bullets": ["Session logs", "Access records", "Internal use"], "tone": "slate"}, {"title": "summary_public", "bullets": ["Shareable overview", "No secrets", "Safe export"], "tone": "emerald"}, {"title": "redacted_diff", "bullets": ["Changes only", "PII masked", "Review safe"], "tone": "emerald"}, {"title": "full_reasoning", "bullets": ["Model chain", "Internal logic", "Restricted"], "tone": "crimson"}]}, "duration": 25.4, "startSec": 24.5, "endSec": 49.9, "globalIdx": 1, "modId": "m01", "modNum": 1, "modTitle": "Onyx Architecture and Key Tree", "modPart": "PART I: FOUNDATIONS", "beatInMod": 2, "modBeatCount": 3}, {"title": "raw_pii_vault Protection", "narration": "The raw_pii_vault is the most sensitive compartment. It stores actual personally identifiable information and is never rendered by default. Access requires explicit lens approval and the correct derived key. Obsidian Codex may compress UI views but never touches encryption keys or vault contents.", "analogy": "A safe inside the filing cabinet that only opens with a special biometric key.", "technical": "Vault data is encrypted with a unique leaf key and bound to the raw_pii_vault AAD context.", "why": "Isolating PII ensures that even if other compartments are accessed, sensitive user data remains cryptographically sealed.", "visual": {"kind": "layers", "headline": "RAW_PII_VAULT ISOLATION", "layers": [{"title": "Encryption Layer", "detail": "AES-256-GCM with compartment AAD", "tone": "crimson"}, {"title": "Key Derivation", "detail": "HKDF-SHA256 leaf key from root", "tone": "emerald"}, {"title": "Access Control", "detail": "Lens approval required for read", "tone": "slate"}]}, "duration": 24.7, "startSec": 49.9, "endSec": 74.6, "globalIdx": 2, "modId": "m01", "modNum": 1, "modTitle": "Onyx Architecture and Key Tree", "modPart": "PART I: FOUNDATIONS", "beatInMod": 3, "modBeatCount": 3}, {"title": "Biscuit Gatekeeper Seals", "narration": "Biscuit seals are revocable access tokens for Onyx sessions. They carry caveats that define what a holder can view. Because they are checked against a live seal registry, you can revoke a seal instantly. This makes them ideal for collaborative sessions where access must be terminated quickly.", "analogy": "A keycard that security can deactivate the moment an employee leaves the building.", "technical": "Biscuit tokens use Datalog-based caveats and are validated via the revoke_seal MCP tool.", "why": "Revocation provides active control over session access after a token has been issued.", "visual": {"kind": "terminal", "title": "Revoke a Biscuit Seal", "lines": [{"kind": "comment", "text": "# Revoke access immediately"}, {"kind": "cmd", "text": "onyx revoke-seal --seal-id biscuit_abc123"}, {"kind": "out", "text": "SEAL_REVOKED: biscuit_abc123"}]}, "duration": 24.4, "startSec": 74.6, "endSec": 99.0, "globalIdx": 3, "modId": "m02", "modNum": 2, "modTitle": "Lenses: Biscuit Gatekeepers vs Offline Bundles", "modPart": "PART I: FOUNDATIONS", "beatInMod": 1, "modBeatCount": 3}, {"title": "Offline Bundles", "narration": "Offline bundles are self-contained session packages with advisory expiry dates. They do not require a live server to validate. Once minted, the bundle carries its own expiration metadata. This is perfect for air-gapped environments or when you need to share session data without ongoing connectivity.", "analogy": "A sealed letter with a 'best before' date printed on the envelope.", "technical": "Bundles embed expiry timestamps and are validated locally without a seal registry lookup.", "why": "Advisory expiry enables access in disconnected environments where real-time revocation is impossible.", "visual": {"kind": "comparison", "headline": "BISCUIT VS OFFLINE BUNDLE", "left": {"title": "Biscuit Gatekeeper", "bullets": ["Revocable anytime", "Requires registry", "Live validation"], "tone": "emerald"}, "right": {"title": "Offline Bundle", "bullets": ["Advisory expiry", "No server needed", "Self-contained"], "tone": "crimson"}, "bottom": {"title": "Use Case", "bullets": ["Biscuit: Team collaboration", "Bundle: Air-gapped transfer"]}}, "duration": 23.3, "startSec": 99.0, "endSec": 122.3, "globalIdx": 4, "modId": "m02", "modNum": 2, "modTitle": "Lenses: Biscuit Gatekeepers vs Offline Bundles", "modPart": "PART I: FOUNDATIONS", "beatInMod": 2, "modBeatCount": 3}, {"title": "Minting and Rendering Views", "narration": "The mint_subseal tool creates derived access rights from an existing seal. render_view then decrypts the requested compartment using the lens key. If you request raw_pii_vault with a summary-only lens, Onyx denies access. This enforces least-privilege at the cryptographic layer, not just the UI layer.", "analogy": "A photocopy permission that only allows you to copy specific pages, not the whole book.", "technical": "render_view checks lens permissions against compartment keys before performing AES-256-GCM decryption.", "why": "Cryptographic enforcement prevents accidental data leaks even if the UI is bypassed.", "visual": {"kind": "pipeline", "headline": "VIEW RENDERING FLOW", "steps": [{"title": "mint_subseal", "bullets": ["Derive sub-seal", "Set caveats", "Issue token"], "tone": "emerald"}, {"title": "render_view", "bullets": ["Check lens rights", "Decrypt compartment", "Return view"], "tone": "slate"}, {"title": "Access Result", "bullets": ["Granted or denied", "No partial leaks", "Audit logged"], "tone": "crimson"}], "bottom": {"title": "Security Guarantee", "bullets": ["Lens limits cryptographic access", "UI cannot override crypto"]}}, "duration": 23.6, "startSec": 122.3, "endSec": 145.9, "globalIdx": 5, "modId": "m02", "modNum": 2, "modTitle": "Lenses: Biscuit Gatekeepers vs Offline Bundles", "modPart": "PART I: FOUNDATIONS", "beatInMod": 3, "modBeatCount": 3}, {"title": "The Five MCP Tools over Stdio", "narration": "Onyx exposes five Model Context Protocol tools over local stdio so AI agents never touch raw keys. You start with codex_status to check readiness, call seal_turn to encrypt a session turn into five compartments, and use render_view to decrypt only what a Lens permits. When sharing, mint_subseal creates scoped access, and revoke_seal kills it.", "analogy": "Think of these five tools as a bank teller window: you pass requests through the slot, and the vault never leaves the back room.", "technical": "The MCP server runs over stdio in dual-key-protocol==1.0.0, routing codex_status, seal_turn, render_view, mint_subseal, and revoke_seal to Aegis Seal v2.", "why": "Keeping crypto behind MCP tools prevents prompt-injected agents from reading raw_pii_vault or exfiltrating master keys.", "visual": {"kind": "pipeline", "headline": "FIVE MCP TOOLS IN THE ONYX STDIO LIFECYCLE", "steps": [{"title": "codex_status", "bullets": ["Verify local vault state", "Check active seal version"], "tone": "slate"}, {"title": "seal_turn", "bullets": ["AES-256-GCM with AAD", "Splits into 5 compartments"], "tone": "emerald"}, {"title": "render_view", "bullets": ["Enforce Biscuit Lens scope", "Deny unauthorized tiers"], "tone": "emerald"}, {"title": "mint & revoke", "bullets": ["mint_subseal for sharing", "revoke_seal -> SEAL_REVOKED"], "tone": "crimson"}], "bottom": {"title": "Local-First Transport", "bullets": ["Zero network sockets: all five tools run over MCP stdio"]}}, "duration": 28.3, "startSec": 145.9, "endSec": 174.2, "globalIdx": 6, "modId": "m03", "modNum": 3, "modTitle": "MCP Tool Integration and CLI Workflow", "modPart": "PART II: IMPLEMENTATION", "beatInMod": 1, "modBeatCount": 3}, {"title": "CLI Workflow with Onyx", "narration": "Alongside MCP, the onyx CLI gives builders direct control from PowerShell or any terminal. You can inspect your environment, seal a session turn with fake PII in raw_pii_vault, and render a public summary view in seconds. This local-first workflow lets you test compartment boundaries before wiring an AI client.", "analogy": "The CLI is your manual multimeter: you test every circuit on the bench before plugging it into the main rig.", "technical": "The onyx entrypoint in dual-key-protocol==1.0.0 wraps the same HKDF-SHA256 key tree and Aegis Seal v2 engine used by the MCP server.", "why": "Testing seal and view commands directly in the terminal catches misconfigured Lenses before production.", "visual": {"kind": "terminal", "title": "PowerShell - Onyx CLI Workflow", "lines": [{"kind": "comment", "text": "# 1. Check local Onyx status and version"}, {"kind": "cmd", "text": "onyx status"}, {"kind": "out", "text": "Onyx v1.0.0 (dual-key-protocol) | Aegis Seal v2 | Ready"}, {"kind": "comment", "text": "# 2. Seal a turn with fake PII in raw_pii_vault"}, {"kind": "cmd", "text": "onyx seal --input turn_demo.json --out session.seal"}, {"kind": "out", "text": "Sealed 5 compartments | seal_id=sl_9f2a"}, {"kind": "comment", "text": "# 3. Render only the summary_public compartment"}, {"kind": "cmd", "text": "onyx view --seal session.seal --lens summary_only"}, {"kind": "out", "text": "[summary_public] User requested password reset."}]}, "duration": 27.6, "startSec": 174.2, "endSec": 201.8, "globalIdx": 7, "modId": "m03", "modNum": 3, "modTitle": "MCP Tool Integration and CLI Workflow", "modPart": "PART II: IMPLEMENTATION", "beatInMod": 2, "modBeatCount": 3}, {"title": "Minting Subseals and Revoking Access", "narration": "When you need to share a session with a teammate or auditor, you never hand over your root key. Instead, you call mint_subseal to issue a Biscuit-gated Lens with strict compartment limits. If that token leaks or the audit ends, calling revoke_seal immediately invalidates it, returning SEAL_REVOKED on any future read.", "analogy": "Minting a subseal is like issuing a hotel keycard for one floor that the front desk can deactivate in one click.", "technical": "Biscuit gatekeeper Lenses support active revocation via revoke_seal, unlike offline bundles which only carry advisory expiry timestamps.", "why": "Active revocation guarantees that compromised or expired view keys cannot decrypt even previously sealed turns.", "visual": {"kind": "code_walkthrough", "filename": "onyx/__init__.py", "lines": ["subseal = mcp.call('mint_subseal', {", "    'seal_id': 'sl_9f2a',", "    'compartments': ['meta_audit', 'summary_public']", "})", "mcp.call('revoke_seal', {'seal_id': 'sl_9f2a'})", "res = mcp.call('render_view', {'seal_id': 'sl_9f2a'})", "# Returns: {'error': 'SEAL_REVOKED'}"], "highlight_lines": [5, 6, 7], "caption": "Revoking a seal immediately blocks render_view with SEAL_REVOKED."}, "duration": 27.5, "startSec": 201.8, "endSec": 229.3, "globalIdx": 8, "modId": "m03", "modNum": 3, "modTitle": "MCP Tool Integration and CLI Workflow", "modPart": "PART II: IMPLEMENTATION", "beatInMod": 3, "modBeatCount": 3}, {"title": "PII Denial and Lens Enforcement Demo", "narration": "Let us trace the core security demo: we place fake PII inside raw_pii_vault and seal the turn. When an agent holds a summary Lens, render_view returns summary_public cleanly, but requesting raw_pii_vault is hard-denied. Once we revoke the seal, even the summary Lens is blocked with SEAL_REVOKED.", "analogy": "A visitor badge opens the lobby door, bounces off the server room, and stops working at the front gate once deactivated.", "technical": "Each compartment uses a distinct HKDF-SHA256 subkey and AES-256-GCM AAD tag, so a summary Lens lacks the cryptographic key for raw_pii_vault.", "why": "Cryptographic enforcement ensures that even a compromised UI or Obsidian Codex layer cannot leak raw PII.", "visual": {"kind": "comparison", "headline": "SUMMARY LENS VS. UNAUTHORIZED PII & REVOKED SEALS", "left": {"title": "Allowed: Summary Lens", "bullets": ["Reads meta_audit metadata", "Reads summary_public text", "Verified by AES-256-GCM AAD"], "tone": "emerald"}, "right": {"title": "Denied: PII & Revoked", "bullets": ["raw_pii_vault -> Access Denied", "No HKDF key for PII tier", "Post-revoke -> SEAL_REVOKED"], "tone": "crimson"}, "bottom": {"title": "Zero-Leak Guarantee", "bullets": ["Obsidian Codex is optional UI only; Aegis Seal v2 holds all crypto"]}}, "duration": 26.6, "startSec": 229.3, "endSec": 255.9, "globalIdx": 9, "modId": "m04", "modNum": 4, "modTitle": "Security Verification and Day-1 Deployment", "modPart": "PART II: IMPLEMENTATION", "beatInMod": 1, "modBeatCount": 3}, {"title": "Verification Reports and Benchmarks", "narration": "Before shipping v1.0, every claim is backed by four workspace reports. The v1_verification_report.md confirms 1024 passing tests, while v1_live_eval_report.md records 490 out of 490 successful MCP calls. Meanwhile, v1_final_benchmark_report.md proves 1.0 parity across views with zero leaks detected.", "analogy": "Think of these four reports as the pre-flight checklist: every gauge is green before the plane leaves the runway.", "technical": "Automated suites validate Argon2id key derivation, HKDF-SHA256 compartment isolation, and Biscuit revocation across 1024 unit and 490 live MCP tests.", "why": "Hard numbers give teams confidence that local-first encryption adds minimal overhead without sacrificing compartment isolation.", "visual": {"kind": "grid_4", "headline": "ONYX V1.0 VERIFICATION & BENCHMARK RESULTS", "cards": [{"title": "v1_verification_report.md", "bullets": ["1024 / 1024 tests passing", "Argon2id & HKDF verified"], "tone": "emerald"}, {"title": "v1_live_eval_report.md", "bullets": ["490 / 490 MCP calls passed", "All 5 stdio tools tested"], "tone": "emerald"}, {"title": "v1_final_benchmark_report.md", "bullets": ["Parity score: 1.0", "0 leaks across compartments"], "tone": "emerald"}, {"title": "v1_release_build_report.md", "bullets": ["dual-key-protocol==1.0.0", "Clean wheel & CLI build"], "tone": "slate"}]}, "duration": 26.1, "startSec": 255.9, "endSec": 282.0, "globalIdx": 10, "modId": "m04", "modNum": 4, "modTitle": "Security Verification and Day-1 Deployment", "modPart": "PART II: IMPLEMENTATION", "beatInMod": 2, "modBeatCount": 3}, {"title": "Day-1 Local-First Deployment", "narration": "Deploying Onyx v1.0 on Day 1 takes three commands. Install dual-key-protocol==1.0.0 from your verified wheel, confirm the build artifacts against v1_packaging_report.md, and launch the MCP stdio server for your AI client. Avoid running unpinned dev branches in production, and keep Argon2id parameters tuned for your local hardware.", "analogy": "Shipping Day 1 is like bolting a pre-tested safe to your floor: install the pinned package, verify the seal, and start locking turns.", "technical": "Pin dual-key-protocol==1.0.0 so Aegis Seal v2, HKDF-SHA256, and the onyx CLI entrypoint match v1_packaging_report.md.", "why": "A pinned, local-first deployment eliminates cloud key custody risks from the very first AI session.", "visual": {"kind": "terminal", "title": "PowerShell - Day-1 Deployment", "lines": [{"kind": "comment", "text": "# 1. Install pinned v1.0.0 release package"}, {"kind": "cmd", "text": "pip install dual-key-protocol==1.0.0"}, {"kind": "out", "text": "Successfully installed dual-key-protocol-1.0.0"}, {"kind": "comment", "text": "# 2. Verify CLI and start MCP stdio server"}, {"kind": "cmd", "text": "onyx mcp --stdio"}, {"kind": "out", "text": "Onyx MCP stdio listening | 5 tools active | 0 leaks"}]}, "duration": 27.9, "startSec": 282.0, "endSec": 309.9, "globalIdx": 11, "modId": "m04", "modNum": 4, "modTitle": "Security Verification and Day-1 Deployment", "modPart": "PART II: IMPLEMENTATION", "beatInMod": 3, "modBeatCount": 3}];
+const TOTAL_DURATION = 309.9;
+
+function fmtTime(sec) {
+  sec = Math.max(0, Math.floor(sec));
+  return String(Math.floor(sec / 60)).padStart(2, "0") + ":" + String(sec % 60).padStart(2, "0");
+}
+function escHtml(s) {
+  return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function wrapLines(text, maxChars) {
+  const words = String(text || "").split(/\s+/);
+  const out = [];
+  let cur = "";
+  for (const w of words) {
+    if (!cur) cur = w;
+    else if ((cur + " " + w).length <= maxChars) cur += " " + w;
+    else { out.push(cur); cur = w; }
+  }
+  if (cur) out.push(cur);
+  return out;
+}
+
+/* Optional Soft Micro-SFX (zero robotic voice) */
+let audioCtx = null, sfxEnabled = false;
+function playTone(freq, dur, vol, type) {
+  if (!sfxEnabled) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type || "sine"; o.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    g.gain.setValueAtTime(vol, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+    o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + dur);
+  } catch (e) {}
+}
+function sfxTick() { playTone(680 + Math.random() * 140, 0.018, 0.013, "triangle"); }
+function sfxBeat() { playTone(520, 0.07, 0.028, "sine"); }
+function sfxChapter() { playTone(440, 0.13, 0.038, "sine"); setTimeout(() => playTone(660, 0.16, 0.032, "sine"), 80); }
+
+/* Mathematically Laid-Out Zero-Overlap SVG Template Engine */
+function toneColor(tone) {
+  if (tone === "crimson") return "#DC2626";
+  if (tone === "slate") return "#94A3B8";
+  return "#00E676";
+}
+function svgCard(x, y, w, h, title, bullets, tone, maxChars) {
+  const col = toneColor(tone);
+  const lines = [];
+  (bullets || []).forEach((b) => {
+    const wl = wrapLines(b, maxChars || 42);
+    wl.forEach((part, idx) => lines.push((idx === 0 ? "- " : "  ") + part));
+  });
+  const maxLines = Math.max(1, Math.floor((h - 52) / 18));
+  const clipped = lines.slice(0, maxLines);
+  const tSvg = clipped.map((ln, i) =>
+    `<text x="${x + 15}" y="${y + 52 + i * 18}" fill="#CBD5E1" font-size="12.5" font-family="Segoe UI, sans-serif">${escHtml(ln)}</text>`
+  ).join("");
+  return `<g>
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="#12181E" stroke="${col}" stroke-width="2"/>
+    <text x="${x + 15}" y="${y + 28}" fill="${col}" font-size="14.5" font-weight="700" font-family="Segoe UI, sans-serif">${escHtml(title)}</text>
+    ${tSvg}
+  </g>`;
+}
+
+function renderVisualSvg(vis) {
+  const BG = "#0B0F12", EM = "#00E676";
+  const head = `<text x="34" y="42" fill="${EM}" font-size="18.5" font-weight="700" font-family="Segoe UI, sans-serif">${escHtml(vis.headline || "")}</text>`;
+
+  if (vis.kind === "pipeline") {
+    const steps = vis.steps || [];
+    const n = Math.max(3, Math.min(4, steps.length));
+    const gap = 24;
+    const totalW = 892;
+    const cw = Math.floor((totalW - gap * (n - 1)) / n);
+    let cards = "";
+    for (let i = 0; i < n; i++) {
+      const st = steps[i] || { title: "Stage " + (i + 1), bullets: [], tone: "emerald" };
+      const x = 34 + i * (cw + gap);
+      cards += svgCard(x, 70, cw, 235, `${i + 1}. ${st.title}`, st.bullets, st.tone, Math.floor(cw / 7.8));
+      if (i < n - 1) {
+        cards += `<line x1="${x + cw}" y1="187" x2="${x + cw + gap}" y2="187" stroke="${EM}" stroke-width="2.6" class="flow-dash"/>`;
+      }
+    }
+    const bot = vis.bottom || { title: "KEY TAKEAWAY", bullets: [] };
+    const botSvg = svgCard(34, 330, 892, 155, bot.title, bot.bullets, "emerald", 104);
+    return `<svg viewBox="0 0 960 520" xmlns="http://www.w3.org/2000/svg"><rect width="960" height="520" fill="${BG}"/>${head}${cards}${botSvg}</svg>`;
+  }
+
+  if (vis.kind === "comparison") {
+    const l = vis.left || { title: "Option A", bullets: [], tone: "emerald" };
+    const r = vis.right || { title: "Option B", bullets: [], tone: "crimson" };
+    const b = vis.bottom || { title: "SUMMARY", bullets: [] };
+    return `<svg viewBox="0 0 960 520" xmlns="http://www.w3.org/2000/svg">
+      <rect width="960" height="520" fill="${BG}"/>
+      ${head}
+      ${svgCard(34, 70, 434, 240, l.title, l.bullets, l.tone, 52)}
+      ${svgCard(492, 70, 434, 240, r.title, r.bullets, r.tone, 52)}
+      <text x="469" y="196" fill="#94A3B8" font-size="15" font-weight="800" font-family="Segoe UI, sans-serif">VS</text>
+      ${svgCard(34, 334, 892, 152, b.title, b.bullets, "slate", 104)}
+    </svg>`;
+  }
+
+  if (vis.kind === "layers") {
+    const layers = vis.layers || [];
+    const n = Math.max(3, Math.min(4, layers.length));
+    const gap = 16;
+    const lh = Math.floor((416 - gap * (n - 1)) / n);
+    let body = "";
+    for (let i = 0; i < n; i++) {
+      const ly = layers[i] || { title: "Layer " + (i + 1), detail: "", tone: "emerald" };
+      const y = 70 + i * (lh + gap);
+      const col = toneColor(ly.tone);
+      const dLines = wrapLines(ly.detail, 98).slice(0, 2);
+      const dSvg = dLines.map((ln, idx) =>
+        `<text x="56" y="${y + 52 + idx * 18}" fill="#CBD5E1" font-size="13" font-family="Segoe UI, sans-serif">${escHtml(ln)}</text>`
+      ).join("");
+      body += `<g>
+        <rect x="34" y="${y}" width="892" height="${lh}" rx="10" fill="#12181E" stroke="${col}" stroke-width="2"/>
+        <text x="56" y="${y + 28}" fill="${col}" font-size="15.5" font-weight="700" font-family="Segoe UI, sans-serif">LAYER ${i + 1}: ${escHtml(ly.title)}</text>
+        ${dSvg}
+      </g>`;
+      if (i < n - 1) {
+        body += `<line x1="480" y1="${y + lh}" x2="480" y2="${y + lh + gap}" stroke="${EM}" stroke-width="2.5" class="flow-dash"/>`;
+      }
+    }
+    return `<svg viewBox="0 0 960 520" xmlns="http://www.w3.org/2000/svg"><rect width="960" height="520" fill="${BG}"/>${head}${body}</svg>`;
+  }
+
+  // grid_4
+  const cards = vis.cards || [];
+  const positions = [
+    [34, 70], [492, 70],
+    [34, 290], [492, 290]
+  ];
+  let gSvg = "";
+  for (let i = 0; i < 4; i++) {
+    const cd = cards[i] || { title: "Pillar " + (i + 1), bullets: [], tone: "emerald" };
+    const [x, y] = positions[i];
+    gSvg += svgCard(x, y, 434, 198, `${i + 1}. ${cd.title}`, cd.bullets, cd.tone, 52);
+  }
+  return `<svg viewBox="0 0 960 520" xmlns="http://www.w3.org/2000/svg"><rect width="960" height="520" fill="${BG}"/>${head}${gSvg}</svg>`;
+}
+
+/* State & DOM */
+let currentIdx = 0, playing = false, stepPauseMode = false, pace = 1.0, beatElapsed = 0;
+let lastFrameTs = null, typedChars = 0, activeDrawerTab = "chapters", termRenderedLines = 0;
+const watchedMods = new Set();
+
+const coverOverlay = document.getElementById("coverOverlay");
+const appRoot = document.getElementById("appRoot");
+const topSubtitle = document.getElementById("topSubtitle");
+const hudCh = document.getElementById("hudCh");
+const hudBeat = document.getElementById("hudBeat");
+const hudPart = document.getElementById("hudPart");
+const shotViewport = document.getElementById("shotViewport");
+const shotCamera = document.getElementById("shotCamera");
+const shotFrame = document.getElementById("shotFrame");
+const stageImg = document.getElementById("stageImg");
+const spotLayer = document.getElementById("spotLayer");
+const pointerCursor = document.getElementById("pointerCursor");
+const calloutLegend = document.getElementById("calloutLegend");
+const diagramStage = document.getElementById("diagramStage");
+const terminalStage = document.getElementById("terminalStage");
+const termTitle = document.getElementById("termTitle");
+const termBody = document.getElementById("termBody");
+const codeStage = document.getElementById("codeStage");
+const codeFilename = document.getElementById("codeFilename");
+const codeBody = document.getElementById("codeBody");
+const codeCaption = document.getElementById("codeCaption");
+const twTitle = document.getElementById("twTitle");
+const twText = document.getElementById("twText");
+const twBeatFill = document.getElementById("twBeatFill");
+const twPausedBadge = document.getElementById("twPausedBadge");
+const cardAnalogy = document.getElementById("cardAnalogy");
+const cardTech = document.getElementById("cardTech");
+const cardWhy = document.getElementById("cardWhy");
+const teachDock = document.getElementById("teachDock");
+const ytScrubber = document.getElementById("ytScrubber");
+const ytChapters = document.getElementById("ytChapters");
+const ytTooltip = document.getElementById("ytTooltip");
+const timeReadout = document.getElementById("timeReadout");
+const btnPlay = document.getElementById("btnPlay");
+const btnStepMode = document.getElementById("btnStepMode");
+const paceSel = document.getElementById("paceSel");
+const drawerBody = document.getElementById("drawerBody");
+
+document.getElementById("coverTitle").textContent = STORYBOARD.video_title || "I.R.I.S. Tutorial";
+document.getElementById("coverSub").textContent = STORYBOARD.video_subtitle || "";
+document.getElementById("dtabCh").textContent = `Chapters (${COURSE_MODULES.length})`;
+document.getElementById("coverStats").innerHTML = [
+  `<div class="stat-pill"><strong>${fmtTime(TOTAL_DURATION)}</strong> Full Runtime</div>`,
+  `<div class="stat-pill"><strong>${COURSE_MODULES.length}</strong> Chapters</div>`,
+  `<div class="stat-pill"><strong>${FLAT_BEATS.length}</strong> Visual Steps</div>`,
+  `<div class="stat-pill"><strong>100%</strong> Offline · Zero Robotic Voice</div>`
+].join("");
+
+function fitShotFrame() {
+  const vp = shotViewport.getBoundingClientRect();
+  const w = stageImg.naturalWidth || 1024;
+  const h = stageImg.naturalHeight || 640;
+  if (!vp.width || !vp.height) return;
+  const imgR = w / h, vpR = vp.width / vp.height;
+  let fw, fh;
+  if (vpR > imgR) { fh = vp.height; fw = fh * imgR; }
+  else { fw = vp.width; fh = fw / imgR; }
+  shotFrame.style.width = Math.floor(fw) + "px";
+  shotFrame.style.height = Math.floor(fh) + "px";
+}
+stageImg.addEventListener("load", fitShotFrame);
+window.addEventListener("resize", fitShotFrame);
+
+function buildScrubber() {
+  ytChapters.innerHTML = "";
+  COURSE_MODULES.forEach((m, idx) => {
+    const seg = document.createElement("div");
+    seg.className = "yt-seg";
+    seg.style.flex = String(Math.max(1, m.duration));
+    seg.innerHTML = `<div class="yt-seg-fill" id="segFill_${idx}"></div>`;
+    ytChapters.appendChild(seg);
+  });
+}
+
+function updateScrubberUI() {
+  const b = FLAT_BEATS[currentIdx];
+  if (!b) return;
+  const gSec = Math.min(TOTAL_DURATION, b.startSec + Math.min(beatElapsed, b.duration));
+  timeReadout.innerHTML = `${fmtTime(gSec)} <span>/ ${fmtTime(TOTAL_DURATION)}</span>`;
+  twBeatFill.style.width = `${Math.min(100, (beatElapsed / Math.max(0.1, b.duration)) * 100)}%`;
+  COURSE_MODULES.forEach((m, idx) => {
+    const fill = document.getElementById("segFill_" + idx);
+    if (!fill) return;
+    if (gSec >= m.endSec) fill.style.width = "100%";
+    else if (gSec <= m.startSec) fill.style.width = "0%";
+    else fill.style.width = `${((gSec - m.startSec) / Math.max(0.1, m.duration)) * 100}%`;
+  });
+}
+
+function seekToGlobalSec(targetSec) {
+  targetSec = Math.max(0, Math.min(TOTAL_DURATION - 0.1, targetSec));
+  for (let i = 0; i < FLAT_BEATS.length; i++) {
+    const b = FLAT_BEATS[i];
+    if (targetSec >= b.startSec && targetSec < b.endSec) {
+      loadBeat(i, false);
+      beatElapsed = Math.min(b.duration - 0.2, targetSec - b.startSec);
+      typedChars = Math.min(b.narration.length, Math.floor(beatElapsed * 28));
+      twText.textContent = b.narration.slice(0, typedChars);
+      updateScrubberUI();
+      return;
+    }
+  }
+  loadBeat(FLAT_BEATS.length - 1, false);
+}
+
+ytScrubber.addEventListener("mousemove", (e) => {
+  const rect = ytScrubber.getBoundingClientRect();
+  const frac = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+  const sec = frac * TOTAL_DURATION;
+  let found = FLAT_BEATS[0];
+  for (const b of FLAT_BEATS) { if (sec >= b.startSec) found = b; }
+  ytTooltip.innerHTML = `<strong>${fmtTime(sec)}</strong><span>Ch ${found.modNum}: ${escHtml(found.title)}</span>`;
+  ytTooltip.style.left = Math.max(90, Math.min(rect.width - 90, e.clientX - rect.left)) + "px";
+  ytTooltip.classList.add("show");
+});
+ytScrubber.addEventListener("mouseleave", () => ytTooltip.classList.remove("show"));
+ytScrubber.addEventListener("click", (e) => {
+  const rect = ytScrubber.getBoundingClientRect();
+  seekToGlobalSec(Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)) * TOTAL_DURATION);
+});
+
+function renderTerminalUpTo(count) {
+  const b = FLAT_BEATS[currentIdx];
+  if (!b || !b.visual || b.visual.kind !== "terminal") return;
+  const lines = b.visual.lines || [];
+  while (termRenderedLines < Math.min(count, lines.length)) {
+    const ln = lines[termRenderedLines];
+    const div = document.createElement("div");
+    div.className = "tline " + (ln.kind || "out");
+    div.textContent = ln.text;
+    termBody.appendChild(div);
+    termRenderedLines++;
+  }
+}
+
+function loadBeat(idx, playSound) {
+  if (!FLAT_BEATS.length) return;
+  const prevMod = FLAT_BEATS[currentIdx] ? FLAT_BEATS[currentIdx].modId : null;
+  currentIdx = Math.max(0, Math.min(FLAT_BEATS.length - 1, idx));
+  const b = FLAT_BEATS[currentIdx];
+  watchedMods.add(b.modId);
+
+  beatElapsed = 0; typedChars = 0; termRenderedLines = 0;
+  twText.textContent = ""; twPausedBadge.classList.remove("show");
+
+  topSubtitle.textContent = `Ch ${b.modNum} of ${COURSE_MODULES.length}: ${b.modTitle}`;
+  hudCh.textContent = `CH ${String(b.modNum).padStart(2, "0")} · ${b.beatInMod}/${b.modBeatCount}`;
+  hudBeat.textContent = `Step ${currentIdx + 1} / ${FLAT_BEATS.length}`;
+  hudPart.textContent = b.modPart;
+  twTitle.textContent = b.title;
+  cardAnalogy.textContent = b.analogy || "";
+  cardTech.textContent = b.technical || "";
+  cardWhy.textContent = b.why || "";
+
+  shotViewport.style.display = "none";
+  diagramStage.style.display = "none";
+  terminalStage.style.display = "none";
+  codeStage.style.display = "none";
+  calloutLegend.innerHTML = "";
+
+  const vis = b.visual || { kind: "grid_4" };
+  if (vis.kind === "screenshot" && vis.data_url) {
+    shotViewport.style.display = "flex";
+    if (stageImg.getAttribute("src") !== vis.data_url) stageImg.setAttribute("src", vis.data_url);
+    requestAnimationFrame(fitShotFrame);
+
+    const z = vis.zoom || { scale: 1, cx: 50, cy: 50 };
+    const tx = (50 - z.cx) * ((z.scale - 1) / z.scale);
+    const ty = (50 - z.cy) * ((z.scale - 1) / z.scale);
+    shotCamera.style.transform = `scale(${z.scale}) translate(${tx.toFixed(2)}%, ${ty.toFixed(2)}%)`;
+
+    spotLayer.innerHTML = "";
+    const invScale = 1 / Math.max(1, z.scale);
+    const spots = vis.spots || [];
+    if (spots.length > 1) {
+      const dim = document.createElement("div"); dim.className = "spot-dim"; spotLayer.appendChild(dim);
+    }
+    spots.forEach((sp, sIdx) => {
+      const el = document.createElement("div");
+      el.className = "spot-box" + (spots.length === 1 ? " single" : "") + (sp.color === "crimson" ? " crimson" : sp.color === "slate" ? " slate" : "");
+      el.style.left = sp.x + "%"; el.style.top = sp.y + "%";
+      el.style.width = sp.w + "%"; el.style.height = sp.h + "%";
+      el.style.borderWidth = Math.max(1.1, 2.2 * invScale).toFixed(2) + "px";
+      const nb = document.createElement("div"); nb.className = "spot-num";
+      nb.style.transform = `scale(${invScale.toFixed(3)})`; nb.textContent = String(sIdx + 1);
+      el.appendChild(nb); spotLayer.appendChild(el);
+      if (sp.label) {
+        const pill = document.createElement("div");
+        pill.className = "callout-pill" + (sp.color === "crimson" ? " crimson" : sp.color === "slate" ? " slate" : "");
+        pill.innerHTML = `<span class="cp-num">${sIdx + 1}</span><span>${escHtml(sp.label)}</span>`;
+        calloutLegend.appendChild(pill);
+      }
+    });
+    if (spots.length > 0) {
+      const t = spots[spots.length - 1];
+      pointerCursor.style.opacity = "1";
+      pointerCursor.style.left = (t.x + t.w * 0.58) + "%";
+      pointerCursor.style.top = (t.y + t.h * 0.55) + "%";
+      pointerCursor.style.transform = `translate(-4px, -4px) scale(${invScale.toFixed(3)})`;
+    } else {
+      pointerCursor.style.opacity = "0";
+    }
+  } else if (vis.kind === "terminal") {
+    terminalStage.style.display = "flex";
+    termTitle.textContent = vis.title || "Terminal";
+    termBody.innerHTML = "";
+    renderTerminalUpTo(1);
+  } else if (vis.kind === "code_walkthrough") {
+    codeStage.style.display = "flex";
+    codeFilename.textContent = vis.filename || "example.py";
+    const hiSet = new Set(vis.highlight_lines || []);
+    codeBody.innerHTML = (vis.lines || []).map((ln, i) =>
+      `<div class="cline ${hiSet.has(i + 1) ? "hi" : ""}"><span class="cnum">${i + 1}</span><span class="ctxt">${escHtml(ln)}</span></div>`
+    ).join("");
+    codeCaption.textContent = vis.caption || b.title;
+  } else {
+    diagramStage.style.display = "flex";
+    diagramStage.innerHTML = renderVisualSvg(vis);
+  }
+
+  if (playSound) {
+    if (prevMod && prevMod !== b.modId) sfxChapter();
+    else sfxBeat();
+  }
+  updateScrubberUI();
+  if (activeDrawerTab === "chapters") renderDrawer();
+}
+
+function tick(ts) {
+  if (lastFrameTs === null) lastFrameTs = ts;
+  const dt = Math.min(0.12, (ts - lastFrameTs) / 1000);
+  lastFrameTs = ts;
+  if (playing && FLAT_BEATS.length) {
+    const b = FLAT_BEATS[currentIdx];
+    beatElapsed += dt * pace;
+    const tc = Math.min(b.narration.length, Math.floor(beatElapsed * 28));
+    if (tc > typedChars) {
+      if (tc % 4 === 0) sfxTick();
+      typedChars = tc;
+      twText.textContent = b.narration.slice(0, typedChars);
+    }
+    if (b.visual && b.visual.kind === "terminal") {
+      const tot = (b.visual.lines || []).length;
+      const rev = Math.min(tot, 1 + Math.floor((beatElapsed / Math.max(4, b.duration * 0.55)) * tot));
+      if (rev > termRenderedLines) renderTerminalUpTo(rev);
+    }
+    const typeDone = b.narration.length / 28 + 1.4;
+    if (stepPauseMode && beatElapsed >= typeDone) {
+      twText.textContent = b.narration;
+      if (b.visual && b.visual.kind === "terminal") renderTerminalUpTo((b.visual.lines || []).length);
+      setPlaying(false);
+      twPausedBadge.classList.add("show");
+    } else if (beatElapsed >= b.duration) {
+      if (currentIdx < FLAT_BEATS.length - 1) loadBeat(currentIdx + 1, true);
+      else {
+        setPlaying(false);
+        twPausedBadge.textContent = "TUTORIAL COMPLETE - Click any Chapter to revisit!";
+        twPausedBadge.classList.add("show");
+      }
+    }
+    updateScrubberUI();
+  }
+  requestAnimationFrame(tick);
+}
+
+function setPlaying(val) {
+  playing = !!val;
+  btnPlay.innerHTML = playing ? "&#10074;&#10074; Pause" : "&#9654; Play";
+  if (playing) {
+    twPausedBadge.classList.remove("show");
+    twPausedBadge.textContent = "PAUSED - Press Space or Right Arrow";
+  }
+}
+
+function renderDrawer() {
+  if (activeDrawerTab === "chapters") {
+    const curMod = FLAT_BEATS[currentIdx] ? FLAT_BEATS[currentIdx].modId : "";
+    let html = "", lastPart = "";
+    COURSE_MODULES.forEach((m) => {
+      if (m.part !== lastPart) { html += `<div class="part-hdr">${escHtml(m.part)}</div>`; lastPart = m.part; }
+      const isAct = m.id === curMod;
+      const done = watchedMods.has(m.id) && !isAct ? " &#10003;" : "";
+      html += `<div class="ch-item ${isAct ? "active" : ""}" data-mod-id="${m.id}">
+        <div class="ch-top"><span class="ch-num">CH ${String(m.num).padStart(2, "0")}${done}</span><span class="ch-time">${fmtTime(m.startSec)} (${fmtTime(m.duration)})</span></div>
+        <div class="ch-title">${escHtml(m.title)}</div>
+        <div class="ch-beats">${m.beats.length} visual steps</div>
+      </div>`;
+    });
+    drawerBody.innerHTML = html;
+    drawerBody.querySelectorAll(".ch-item").forEach((el) => {
+      el.addEventListener("click", () => {
+        const idx = FLAT_BEATS.findIndex((b) => b.modId === el.dataset.modId);
+        if (idx >= 0) { loadBeat(idx, true); setPlaying(true); }
+      });
+    });
+  } else if (activeDrawerTab === "search") {
+    drawerBody.innerHTML = `<input class="search-input" id="searchInput" type="text" placeholder="Search any concept or keyword..."><div id="searchResults"></div>`;
+    const inp = document.getElementById("searchInput"), res = document.getElementById("searchResults");
+    const run = () => {
+      const q = inp.value.trim().toLowerCase();
+      const hits = FLAT_BEATS.filter((b) => !q || `${b.modTitle} ${b.title} ${b.narration} ${b.analogy} ${b.technical} ${b.why}`.toLowerCase().includes(q)).slice(0, 30);
+      res.innerHTML = hits.map((b) => `<div class="s-hit" data-idx="${b.globalIdx}">
+        <div class="s-hit-head">CH ${String(b.modNum).padStart(2, "0")} · ${fmtTime(b.startSec)}</div>
+        <div class="s-hit-title">${escHtml(b.title)}</div>
+        <div class="s-hit-snip">${escHtml(b.narration.slice(0, 100))}...</div>
+      </div>`).join("") || `<div style="color:#94A3B8;font-size:12px;">No matching steps.</div>`;
+      res.querySelectorAll(".s-hit").forEach((el) => el.addEventListener("click", () => { loadBeat(Number(el.dataset.idx), true); setPlaying(true); }));
+    };
+    inp.addEventListener("input", run); run(); inp.focus();
+  } else {
+    const blocks = STORYBOARD.cheat_sheet || [];
+    drawerBody.innerHTML = blocks.map((blk) =>
+      `<div class="cs-card"><h4>${escHtml(blk.heading)}</h4>${(blk.items || []).map((it) => `<div class="cs-row">- ${escHtml(it)}</div>`).join("")}</div>`
+    ).join("") + `<div class="cs-card"><h4>Player Hotkeys</h4><div class="cs-row">Space: Play/Pause | Left/Right: Step | Shift+Left/Right: Chapter | F: Fullscreen</div></div>`;
+  }
+}
+
+btnPlay.addEventListener("click", () => {
+  if (!playing && currentIdx === FLAT_BEATS.length - 1 && beatElapsed >= FLAT_BEATS[currentIdx].duration - 0.2) loadBeat(0, true);
+  setPlaying(!playing);
+});
+document.getElementById("btnPrev").addEventListener("click", () => loadBeat(currentIdx - 1, true));
+document.getElementById("btnNext").addEventListener("click", () => loadBeat(currentIdx + 1, true));
+document.getElementById("btnPrevCh").addEventListener("click", () => {
+  const ci = COURSE_MODULES.findIndex((m) => m.id === FLAT_BEATS[currentIdx].modId);
+  const idx = FLAT_BEATS.findIndex((b) => b.modId === COURSE_MODULES[Math.max(0, ci - 1)].id);
+  if (idx >= 0) loadBeat(idx, true);
+});
+document.getElementById("btnNextCh").addEventListener("click", () => {
+  const ci = COURSE_MODULES.findIndex((m) => m.id === FLAT_BEATS[currentIdx].modId);
+  const idx = FLAT_BEATS.findIndex((b) => b.modId === COURSE_MODULES[Math.min(COURSE_MODULES.length - 1, ci + 1)].id);
+  if (idx >= 0) loadBeat(idx, true);
+});
+paceSel.addEventListener("change", () => { pace = parseFloat(paceSel.value) || 1.0; });
+btnStepMode.addEventListener("click", () => {
+  stepPauseMode = !stepPauseMode;
+  btnStepMode.classList.toggle("active", stepPauseMode);
+  btnStepMode.textContent = stepPauseMode ? "Step Pause: On" : "Step Pause: Off";
+});
+document.getElementById("btnDockToggle").addEventListener("click", (e) => {
+  teachDock.classList.toggle("hidden");
+  e.currentTarget.classList.toggle("active", !teachDock.classList.contains("hidden"));
+  setTimeout(fitShotFrame, 40);
+});
+document.getElementById("btnSfxToggle").addEventListener("click", (e) => {
+  sfxEnabled = !sfxEnabled;
+  e.currentTarget.classList.toggle("active", sfxEnabled);
+  e.currentTarget.textContent = sfxEnabled ? "Sound FX: On" : "Sound FX: Off";
+  if (sfxEnabled) sfxBeat();
+});
+document.getElementById("btnDrawerToggle").addEventListener("click", (e) => {
+  appRoot.classList.toggle("drawer-hidden");
+  e.currentTarget.classList.toggle("active", !appRoot.classList.contains("drawer-hidden"));
+  setTimeout(fitShotFrame, 40);
+});
+document.getElementById("btnFullscreen").addEventListener("click", () => {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+  else document.exitFullscreen().catch(() => {});
+});
+document.getElementById("btnCopyTerm").addEventListener("click", (e) => {
+  const b = FLAT_BEATS[currentIdx];
+  if (!b || !b.visual || b.visual.kind !== "terminal") return;
+  const cmds = (b.visual.lines || []).filter((l) => l.kind === "cmd").map((l) => l.text).join("\n");
+  if (navigator.clipboard) navigator.clipboard.writeText(cmds).catch(() => {});
+  e.currentTarget.textContent = "Copied!"; setTimeout(() => { e.currentTarget.textContent = "Copy Commands"; }, 1200);
+});
+document.getElementById("btnCopyCode").addEventListener("click", (e) => {
+  const b = FLAT_BEATS[currentIdx];
+  if (!b || !b.visual || b.visual.kind !== "code_walkthrough") return;
+  if (navigator.clipboard) navigator.clipboard.writeText((b.visual.lines || []).join("\n")).catch(() => {});
+  e.currentTarget.textContent = "Copied!"; setTimeout(() => { e.currentTarget.textContent = "Copy Code"; }, 1200);
+});
+document.querySelectorAll(".dtab").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".dtab").forEach((x) => x.classList.remove("active"));
+    btn.classList.add("active"); activeDrawerTab = btn.dataset.dtab; renderDrawer();
+  });
+});
+document.getElementById("btnStartFull").addEventListener("click", () => {
+  coverOverlay.classList.add("hidden"); loadBeat(0, true); setPlaying(true);
+});
+document.getElementById("btnStartStep").addEventListener("click", () => {
+  coverOverlay.classList.add("hidden"); stepPauseMode = true;
+  btnStepMode.classList.add("active"); btnStepMode.textContent = "Step Pause: On";
+  loadBeat(0, true); setPlaying(true);
+});
+document.addEventListener("keydown", (e) => {
+  if (document.activeElement && document.activeElement.tagName === "INPUT") return;
+  if (!coverOverlay.classList.contains("hidden")) {
+    if (e.code === "Space" || e.code === "Enter") { e.preventDefault(); document.getElementById("btnStartFull").click(); }
+    return;
+  }
+  if (e.code === "Space") { e.preventDefault(); btnPlay.click(); }
+  else if (e.code === "ArrowRight" && e.shiftKey) { e.preventDefault(); document.getElementById("btnNextCh").click(); }
+  else if (e.code === "ArrowLeft" && e.shiftKey) { e.preventDefault(); document.getElementById("btnPrevCh").click(); }
+  else if (e.code === "ArrowRight") { e.preventDefault(); loadBeat(currentIdx + 1, true); }
+  else if (e.code === "ArrowLeft") { e.preventDefault(); loadBeat(currentIdx - 1, true); }
+  else if (e.key === "f" || e.key === "F") { document.getElementById("btnFullscreen").click(); }
+});
+
+buildScrubber();
+loadBeat(0, false);
+renderDrawer();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

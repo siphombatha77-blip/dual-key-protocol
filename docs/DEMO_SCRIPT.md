@@ -1,6 +1,8 @@
 # Onyx v1.0 — 90-Second Launch Demo Script
 
 Audience: terminal + Kilo Code walkthrough. Target runtime: **90 seconds**.
+**Video walkthroughs:** I.R.I.S.-generated offline HTML5 demo videos (recommended `demo/onyx_demo.html`, ~5:10) are linked in the README's "Demo Videos" section; details in [demo/README.md](../demo/README.md).
+
 Use only a throwaway demo vault and **fake demo PII** (`DEMO-FAKE-SSN: 000-00-0000`). Placeholder paths use `C:\demo\onyx-demo\` on Windows or `~/onyx-demo/` on generic shells.
 
 ## Safety and recording notes (read before recording)

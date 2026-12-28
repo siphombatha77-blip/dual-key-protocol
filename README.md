@@ -7,6 +7,13 @@
 
 Onyx is the v1.0 flagship release of the Dual-Key Protocol (`dual-key-protocol` 1.0.0, CLI `onyx`, Python package `onyx/`, MIT licensed). It seals AI work sessions into isolated encrypted compartments and lets you mint attenuated, expiring view keys ("Lenses") for clients, collaborators, or auditors without exposing raw reasoning or PII. Everything runs locally; there is no cloud backend, key escrow, or telemetry.
 
+## Demo Videos
+
+- **Recommended:** [demo/onyx_demo.html](demo/onyx_demo.html) — quick walkthrough with I.R.I.S. models (~5:10).
+- **Variants:** [demo/onyx_quick_offline.html](demo/onyx_quick_offline.html) (~5:10, offline template), [demo/onyx_standard_models.html](demo/onyx_standard_models.html) (~14:41, full 8-chapter lesson), [demo/onyx_standard_offline.html](demo/onyx_standard_offline.html) (~13:28, offline template).
+
+These are single-file offline HTML5 kinetic-typing tutorials generated via I.R.I.S. Video Studio (not MP4). Open any `.html` file directly in a browser; **Space** plays/pauses and **Left/Right** steps through scenes. See [demo/README.md](demo/README.md) for variant details, metadata, and content notes.
+
 ## What Onyx Is (and Where Confidentiality Lives)
 
 Onyx separates three concerns that are easy to conflate:
