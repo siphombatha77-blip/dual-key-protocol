@@ -1,5 +1,8 @@
 # Onyx v1.0
 
+[![PyPI](https://img.shields.io/pypi/v/dual-key-protocol.svg)](https://pypi.org/project/dual-key-protocol/)
+[![CI](https://github.com/siphombatha77-blip/dual-key-protocol/actions/workflows/ci.yml/badge.svg)](https://github.com/siphombatha77-blip/dual-key-protocol/actions/workflows/ci.yml)
+
 **PGP & Programmable View Keys for AI Sessions — local-first, model-agnostic, MCP-native.**
 
 Onyx is the v1.0 flagship release of the Dual-Key Protocol (`dual-key-protocol` 1.0.0, CLI `onyx`, Python package `onyx/`, MIT licensed). It seals AI work sessions into isolated encrypted compartments and lets you mint attenuated, expiring view keys ("Lenses") for clients, collaborators, or auditors without exposing raw reasoning or PII. Everything runs locally; there is no cloud backend, key escrow, or telemetry.
