@@ -11,7 +11,7 @@ Onyx is the v1.0 flagship release of the Dual-Key Protocol (`dual-key-protocol` 
 
 - **Flagship demo:** [demo/onyx_v1_demo_720p.mp4](demo/onyx_v1_demo_720p.mp4) — 89.0s, 1280x720, 30fps, H.264 (`yuv420p`)/AAC with real TTS narration (`en-ZA-LukeNeural`), 8 scenes. Storyboard: [onyx_v1_demo_90s.json](demo/onyx_v1_demo_90s.json) · Subtitles: [onyx_v1_demo_720p.srt](demo/onyx_v1_demo_720p.srt) · Poster: [onyx_v1_demo_720p.png](demo/onyx_v1_demo_720p.png) · Report: [IRIS_VIDEO_PRO_REPORT.md](demo/IRIS_VIDEO_PRO_REPORT.md).
 
-This is a **real MP4 video** rendered by the **I.R.I.S. Video Studio Pro** pipeline with real audio narration at 1280x720, 30 fps, standard `yuv420p`. See [IRIS_VIDEO_PRO_REPORT.md](demo/IRIS_VIDEO_PRO_REPORT.md) for render details, hashes, and the source-to-stable file map, and [demo/README.md](demo/README.md) for playback notes.
+This is a **real MP4 video** rendered by the **I.R.I.S. Video Studio Pro** pipeline with real audio narration at 1280x720, 30 fps, standard `yuv420p`. The render uses smooth static typography (opacity-only 0.30s fade, no translate/scale motion), keeping held text pixel-stable. See [IRIS_VIDEO_PRO_REPORT.md](demo/IRIS_VIDEO_PRO_REPORT.md) for render details, hashes, and the source-to-stable file map, and [demo/README.md](demo/README.md) for playback notes.
 ## What Onyx Is (and Where Confidentiality Lives)
 
 Onyx separates three concerns that are easy to conflate:
