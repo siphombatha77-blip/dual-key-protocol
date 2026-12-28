@@ -1,0 +1,32 @@
+include README.md
+include LICENSE
+include CHANGELOG.md
+include pyproject.toml
+include requirements.txt
+
+recursive-include onyx *.py
+recursive-include docs *.md
+include attachments/obsidian_codex.md
+include attachments/obsidian_codex_v1.md
+include attachments/aegis_seal.sealed.json
+
+prune tests
+
+global-exclude .env
+global-exclude .env.*
+global-exclude bench_v1_results.json
+global-exclude eval_v1_report*
+global-exclude v1_*
+global-exclude mcp_acceptance_report.md
+global-exclude *.ledger.sqlite3*
+global-exclude *.unlock
+global-exclude *.turns
+global-exclude *.lenses
+global-exclude aegis_master.sealed.json*
+global-exclude *.tmp
+global-exclude *.pyc
+global-exclude __pycache__
+global-exclude .pytest_cache
+global-exclude dist
+global-exclude build
+global-exclude *.egg-info
