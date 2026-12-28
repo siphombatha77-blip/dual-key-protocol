@@ -9,11 +9,10 @@ Onyx is the v1.0 flagship release of the Dual-Key Protocol (`dual-key-protocol` 
 
 ## Demo Videos
 
-- **Recommended:** [demo/onyx_demo.html](demo/onyx_demo.html) — quick walkthrough with I.R.I.S. models (~5:10).
-- **Variants:** [demo/onyx_quick_offline.html](demo/onyx_quick_offline.html) (~5:10, offline template), [demo/onyx_standard_models.html](demo/onyx_standard_models.html) (~14:41, full 8-chapter lesson), [demo/onyx_standard_offline.html](demo/onyx_standard_offline.html) (~13:28, offline template).
+- **Flagship demo (16:9):** [demo/onyx_v1_demo_1080p.mp4](demo/onyx_v1_demo_1080p.mp4) — 89.0s, 1920x1080, 30fps, H.264/AAC with real TTS narration (`en-ZA-LukeNeural`), 8 scenes. Storyboard: [onyx_v1_demo_90s.json](demo/onyx_v1_demo_90s.json) · Subtitles: [onyx_v1_demo_1080p.srt](demo/onyx_v1_demo_1080p.srt) · Poster: [onyx_v1_demo_1080p.png](demo/onyx_v1_demo_1080p.png).
+- **Social vertical teaser (9:16):** [demo/onyx_v1_teaser_1080x1920.mp4](demo/onyx_v1_teaser_1080x1920.mp4) — 45.0s, 1080x1920, 30fps, 6 scenes. Storyboard: [onyx_v1_teaser_45s.json](demo/onyx_v1_teaser_45s.json) · Subtitles: [onyx_v1_teaser_1080x1920.srt](demo/onyx_v1_teaser_1080x1920.srt) · Poster: [onyx_v1_teaser_1080x1920.png](demo/onyx_v1_teaser_1080x1920.png).
 
-These are single-file offline HTML5 kinetic-typing tutorials generated via I.R.I.S. Video Studio (not MP4). Open any `.html` file directly in a browser; **Space** plays/pauses and **Left/Right** steps through scenes. See [demo/README.md](demo/README.md) for variant details, metadata, and content notes.
-
+These are **real MP4 videos** rendered by the upgraded **I.R.I.S. Video Studio Pro** pipeline with real audio narration, available in 1080p (16:9) and vertical (9:16). See [IRIS_VIDEO_PRO_REPORT.md](demo/IRIS_VIDEO_PRO_REPORT.md) for render details, hashes, and the source-to-stable file map, and [demo/README.md](demo/README.md) for playback notes.
 ## What Onyx Is (and Where Confidentiality Lives)
 
 Onyx separates three concerns that are easy to conflate:

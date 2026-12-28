@@ -1,0 +1,30 @@
+1
+00:00:00,000 --> 00:00:06,600
+Your AI sees everything. Your client shouldn't.
+Onyx shares only the view you choose.
+
+2
+00:00:06,600 --> 00:00:14,800
+Argon2id wraps the master key; HKDF-SHA256 derives five compartment keys.
+AES-256-GCM with canonical AAD seals every turn. Codex is compression, not
+encryption.
+
+3
+00:00:14,800 --> 00:00:23,300
+A one-hour, revocable Biscuit Lens allows summary_public only.
+The clean summary renders; raw_pii_vault is denied with PolicyValidationError.
+
+4
+00:00:23,300 --> 00:00:28,800
+Revocation is enforced in the SQLite WAL ledger.
+The next render fails closed with SEAL_REVOKED and returns no data.
+
+5
+00:00:28,800 --> 00:00:36,800
+1024 tests passed, 490/490 live calls, accuracy parity 1.0.
+Zero leaks, zero unauthorized decrypts, 60/60 lexicon on DeepSeek and Gemini.
+
+6
+00:00:36,800 --> 00:00:45,000
+pip install dual-key-protocol==1.0.0
+MIT open source. Own the vault. Share the view.

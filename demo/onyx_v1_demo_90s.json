@@ -1,0 +1,274 @@
+{
+  "video_title": "Onyx v1.0 Demo 90s",
+  "title": "Onyx v1.0: PGP & Programmable View Keys for AI Sessions",
+  "subtitle": "90-second flagship demo · local-first, model-agnostic, MCP-native",
+  "resolution": "1920x1080",
+  "fps": 30,
+  "scenes": [
+    {
+      "id": "title",
+      "duration": 6,
+      "layout": "title",
+      "transition": "fade",
+      "kicker": "Onyx v1.0 · Flagship launch demo",
+      "headline": "PGP & Programmable View Keys for AI Sessions",
+      "body": [
+        "Local-first. Model-agnostic. MCP-native.",
+        "Aegis Seal v2 cryptography for every AI work session",
+        "Scoped, revocable Lenses. No cloud. No escrow."
+      ],
+      "subtitle": "Local-first. Model-agnostic. MCP-native.",
+      "captions": [
+        "Onyx: PGP and programmable view keys for AI sessions.",
+        "Local-first, model-agnostic, MCP-native."
+      ],
+      "narration": "Onyx. PGP and programmable view keys for AI sessions."
+    },
+    {
+      "id": "hook",
+      "duration": 10,
+      "layout": "pain_gain",
+      "transition": "fade",
+      "kicker": "The problem",
+      "headline": "Your AI sees everything. Your client shouldn't.",
+      "body": [
+        "Raw transcripts expose private reasoning, credentials, and PII in one place.",
+        "Aegis Seal v2 seals every turn into five isolated compartments. Your client sees only the view you choose."
+      ],
+      "captions": [
+        "Raw transcripts expose reasoning, credentials, and PII together.",
+        "Onyx seals each turn into five isolated compartments and shares only the chosen view."
+      ],
+      "narration": "Your AI sees everything. Your client shouldn't. Onyx seals each turn into five compartments and shares only what you choose."
+    },
+    {
+      "id": "architecture",
+      "duration": 11,
+      "layout": "architecture",
+      "transition": "fade",
+      "kicker": "Architecture · Aegis Seal v2",
+      "headline": "Aegis Seal v2: one root, five sealed compartments",
+      "diagram": {
+        "nodes": [
+          {
+            "label": "Argon2id K_master"
+          },
+          {
+            "label": "HKDF-SHA256 tree"
+          },
+          {
+            "label": "AES-256-GCM + canonical AAD"
+          },
+          {
+            "label": "5 sealed compartments"
+          }
+        ],
+        "lens": {
+          "allowed": []
+        }
+      },
+      "body": [
+        "Argon2id wraps K_master: 64 MiB memory, t=3, p=4, 16-byte salt, AES-256-GCM envelope",
+        "HKDF-SHA256 tree: K_master → K_session → K_epoch(turn//10) → K_comp",
+        "Compartments: meta_audit, summary_public, redacted_diff, full_reasoning, raw_pii_vault",
+        "AES-256-GCM per compartment with canonical sorted JSON AAD. Obsidian Codex is optional compression and UI dialect, NOT encryption"
+      ],
+      "captions": [
+        "Argon2id wraps the master key; HKDF-SHA256 derives session, epoch, and compartment keys.",
+        "AES-256-GCM with canonical AAD seals five compartments. Obsidian Codex is compression, not encryption."
+      ],
+      "narration": "Aegis Seal v2 uses Argon2id, HKDF, and AES-256-GCM in five compartments. Codex is not encryption."
+    },
+    {
+      "id": "terminal",
+      "duration": 15,
+      "layout": "terminal",
+      "transition": "fade",
+      "kicker": "Operator CLI · local terminal",
+      "headline": "Vault, doctor, unlock, install",
+      "terminal": {
+        "title": "onyx · demo workspace",
+        "prompt": "PS C:\\demo\\onyx-demo>",
+        "commands": [
+          "py -m onyx init demo.sealed.json --generate-passphrase --recovery",
+          "py -m onyx doctor",
+          "py -m onyx unlock --vault .\\demo.sealed.json --ttl 30m",
+          "py -m onyx mcp-install --client kilo"
+        ],
+        "output_lines": [
+          "[ok] demo.sealed.json: Aegis Seal v2 envelope created (Argon2id 64 MiB, t=3, p=4)",
+          "[local] Local Terminal Confirmation Box: <generated passphrase shown once, never logged or recorded>",
+          "[ok] Recovery: optional 2-of-3 SLIP-0039 recovery cards generated (local TTY only)",
+          "[ok] doctor: 12 ok, 0 fail (envelope, KDF, ledger WAL, clock high-water, schema)",
+          "[ok] UNLOCKED: session active, TTL 30m; keyring stores handle only",
+          "[ok] mcp-install: Kilo Code entry written with absolute paths and ONYX_VAULT / ONYX_LEDGER",
+          "     tools: codex_status, codex_seal_turn, codex_mint_subseal, codex_render_view, codex_revoke_seal"
+        ]
+      },
+      "captions": [
+        "Init creates the v2 vault with a local-only passphrase box and optional 2-of-3 SLIP-0039 recovery cards.",
+        "Doctor reports 12 ok, 0 fail. Unlock locally for 30 minutes, then install the Kilo MCP entry."
+      ],
+      "narration": "Onyx init creates the v2 vault, with a passphrase shown once locally and optional two-of-three recovery cards. Doctor reports twelve ok, zero fail. Unlock locally for thirty minutes, then install the MCP server into Kilo Code."
+    },
+    {
+      "id": "mcp_flow",
+      "duration": 17,
+      "layout": "mcp_flow",
+      "transition": "fade",
+      "kicker": "Kilo Code · live MCP acceptance",
+      "headline": "Real tools. Real proof.",
+      "body": [
+        "codex_status -> UNLOCKED",
+        "codex_seal_turn -> turn 1 sealed (summary_public + fake raw_pii_vault: Client SSN: 000-00-0000)",
+        "codex_mint_subseal -> Lens 30343f40122122f9a2ec5570caaae96f, summary_public only, 60m revocable",
+        "codex_render_view -> summary_public only rendered",
+        "raw_pii_vault -> PolicyValidationError denied",
+        "codex_revoke_seal -> revoked; post-revoke render -> SEAL_REVOKED; zero secret findings"
+      ],
+      "captions": [
+        "Status is UNLOCKED. Turn 1 seals summary_public and fake raw PII separately.",
+        "A summary-only Lens renders the public view, denies raw PII, then fails closed with SEAL_REVOKED after revocation."
+      ],
+      "narration": "Status confirms the session is unlocked. Turn one seals a public summary and fake raw PII separately. A one-hour Lens allows summary_public only: the summary renders, raw PII is denied by policy, and after revocation the render fails with SEAL_REVOKED."
+    },
+    {
+      "id": "compartment_proof",
+      "duration": 12,
+      "layout": "compartment_proof",
+      "transition": "fade",
+      "kicker": "Compartment proof + verified metrics",
+      "headline": "Only summary_public renders. raw_pii_vault stays locked.",
+      "diagram": {
+        "lens": {
+          "allowed": [
+            "summary_public"
+          ]
+        }
+      },
+      "body": [
+        "Lens allows summary_public only. raw_pii_vault is locked and denied.",
+        "1024 tests passed, 2 skipped · 490/490 live benchmark calls · accuracy parity 1.0",
+        "Lexicon: 60/60 DeepSeek + 60/60 Gemini (Claude probe deferred for v1.0) · guard 1214: 0 failures",
+        "Leak rate 0.0 · unauthorized decrypts 0 · live MCP acceptance PASS"
+      ],
+      "metrics": [
+        {
+          "label": "Tests",
+          "value": "1024",
+          "note": "passed, 2 skipped"
+        },
+        {
+          "label": "Live benchmark calls",
+          "value": "490/490",
+          "note": "0 API errors, ~392.6s"
+        },
+        {
+          "label": "Lexicon",
+          "value": "60/60",
+          "note": "DeepSeek 60/60 + Gemini 60/60; Claude probe deferred for v1.0"
+        },
+        {
+          "label": "Accuracy parity",
+          "value": "1.0",
+          "note": "raw 29/30 vs Codex 29/30"
+        },
+        {
+          "label": "Leak rate",
+          "value": "0.0",
+          "note": "0 leaks"
+        },
+        {
+          "label": "Unauthorized decrypts",
+          "value": "0",
+          "note": "compartment isolation verified"
+        },
+        {
+          "label": "Guard 1214",
+          "value": "0 failures",
+          "note": "490/490 passed"
+        },
+        {
+          "label": "Live MCP acceptance",
+          "value": "PASS",
+          "note": "0 secret findings"
+        }
+      ],
+      "captions": [
+        "The Lens allows summary_public only; raw_pii_vault is locked and denied.",
+        "1024 tests passed, 490/490 live calls, parity 1.0, zero leaks, zero unauthorized decrypts, live MCP PASS."
+      ],
+      "narration": "Only summary_public renders; raw_pii_vault is denied. 1024 tests passed, 490 live calls, zero leaks."
+    },
+    {
+      "id": "threat_model",
+      "duration": 10,
+      "layout": "threat_model",
+      "transition": "fade",
+      "kicker": "Threat model · honest boundaries",
+      "headline": "Know what is enforced, and where.",
+      "metrics": [
+        {
+          "title": "Crypto-enforced",
+          "items": [
+            "Compartment isolation via one-way HKDF-SHA256",
+            "AAD and Ed25519 tamper binding",
+            "Non-escalable Biscuit attenuation"
+          ]
+        },
+        {
+          "title": "Gatekeeper-enforced",
+          "items": [
+            "Expiry and turn caps",
+            "SQLite WAL replay protection and revocation",
+            "Clock rollback fails closed"
+          ]
+        },
+        {
+          "title": "Advisory",
+          "items": [
+            "Mode-1 offline bundles have advisory expiry only",
+            "Obsidian Codex is compression, not secrecy"
+          ]
+        }
+      ],
+      "captions": [
+        "Crypto enforces isolation, tamper binding, and non-escalable attenuation.",
+        "The gatekeeper enforces expiry, turn caps, replay, and revocation. Advisory boundaries are labeled honestly."
+      ],
+      "narration": "Crypto enforces isolation and tamper binding. Gatekeeper enforces expiry and revocation. Codex is compression, not secrecy."
+    },
+    {
+      "id": "cta",
+      "duration": 8,
+      "layout": "cta",
+      "transition": "fade",
+      "kicker": "Onyx v1.0 · dual-key-protocol 1.0.0 · MIT open source",
+      "headline": "Own the vault. Share the view.",
+      "terminal": {
+        "commands": [
+          "pip install dual-key-protocol==1.0.0"
+        ]
+      },
+      "metrics": [
+        {
+          "label": "PyPI · https://pypi.org/project/dual-key-protocol/",
+          "href": "https://pypi.org/project/dual-key-protocol/"
+        },
+        {
+          "label": "GitHub · https://github.com/siphombatha77-blip/dual-key-protocol",
+          "href": "https://github.com/siphombatha77-blip/dual-key-protocol"
+        },
+        {
+          "label": "MIT open source",
+          "href": ""
+        }
+      ],
+      "captions": [
+        "pip install dual-key-protocol==1.0.0",
+        "MIT open source. Own the vault. Share the view."
+      ],
+      "narration": "Install dual-key-protocol. MIT licensed. Own the vault. Share the view."
+    }
+  ]
+}

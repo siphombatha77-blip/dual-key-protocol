@@ -1,0 +1,47 @@
+1
+00:00:00,000 --> 00:00:06,000
+Onyx: PGP and programmable view keys for AI sessions.
+Local-first, model-agnostic, MCP-native.
+
+2
+00:00:06,000 --> 00:00:16,000
+Raw transcripts expose reasoning, credentials, and PII together.
+Onyx seals each turn into five isolated compartments and shares only the chosen
+view.
+
+3
+00:00:16,000 --> 00:00:27,000
+Argon2id wraps the master key; HKDF-SHA256 derives session, epoch, and compartment
+keys.
+AES-256-GCM with canonical AAD seals five compartments. Obsidian Codex is
+compression, not encryption.
+
+4
+00:00:27,000 --> 00:00:42,000
+Init creates the v2 vault with a local-only passphrase box and optional 2-of-3
+SLIP-0039 recovery cards.
+Doctor reports 12 ok, 0 fail. Unlock locally for 30 minutes, then install the Kilo
+MCP entry.
+
+5
+00:00:42,000 --> 00:00:59,000
+Status is UNLOCKED. Turn 1 seals summary_public and fake raw PII separately.
+A summary-only Lens renders the public view, denies raw PII, then fails closed with
+SEAL_REVOKED after revocation.
+
+6
+00:00:59,000 --> 00:01:11,000
+The Lens allows summary_public only; raw_pii_vault is locked and denied.
+1024 tests passed, 490/490 live calls, parity 1.0, zero leaks, zero unauthorized
+decrypts, live MCP PASS.
+
+7
+00:01:11,000 --> 00:01:21,000
+Crypto enforces isolation, tamper binding, and non-escalable attenuation.
+The gatekeeper enforces expiry, turn caps, replay, and revocation. Advisory
+boundaries are labeled honestly.
+
+8
+00:01:21,000 --> 00:01:29,000
+pip install dual-key-protocol==1.0.0
+MIT open source. Own the vault. Share the view.

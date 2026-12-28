@@ -1,0 +1,171 @@
+{
+  "video_title": "Onyx v1.0 Teaser 45s Vertical",
+  "title": "Onyx v1.0: Vertical Teaser",
+  "subtitle": "45-second social cut · 1080x1920 · local-first, model-agnostic, MCP-native",
+  "resolution": "1080x1920",
+  "fps": 30,
+  "scenes": [
+    {
+      "id": "hook",
+      "duration": 6.6,
+      "layout": "hook",
+      "transition": "fade",
+      "kicker": "Onyx v1.0 · AI session privacy",
+      "headline": "Your AI sees everything. Your client shouldn't.",
+      "body": "Onyx seals AI work sessions into five encrypted compartments and shares only the view you choose.",
+      "captions": [
+        "Your AI sees everything. Your client shouldn't.",
+        "Onyx shares only the view you choose."
+      ],
+      "narration": "Your AI sees everything. Your client shouldn't. Share only your chosen view."
+    },
+    {
+      "id": "architecture",
+      "duration": 8.2,
+      "layout": "architecture",
+      "transition": "fade",
+      "kicker": "Aegis Seal v2 · five compartments",
+      "headline": "Five sealed compartments",
+      "diagram": {
+        "nodes": [
+          {
+            "label": "Argon2id K_master"
+          },
+          {
+            "label": "HKDF-SHA256 tree"
+          },
+          {
+            "label": "AES-256-GCM + AAD"
+          }
+        ],
+        "lens": {
+          "allowed": []
+        }
+      },
+      "body": [
+        "Argon2id: 64 MiB, t=3, p=4, 16-byte salt",
+        "HKDF-SHA256: K_master → K_session → K_epoch → K_comp",
+        "Obsidian Codex is compression and UI dialect, not encryption"
+      ],
+      "captions": [
+        "Argon2id wraps the master key; HKDF-SHA256 derives five compartment keys.",
+        "AES-256-GCM with canonical AAD seals every turn. Codex is compression, not encryption."
+      ],
+      "narration": "Argon2id and AES-256-GCM seal five compartments. Codex is not encryption."
+    },
+    {
+      "id": "lens_proof",
+      "duration": 8.5,
+      "layout": "mcp_flow",
+      "transition": "fade",
+      "kicker": "Programmable Lens · live MCP proof",
+      "headline": "Mint a view. Deny the rest.",
+      "body": [
+        "codex_status -> UNLOCKED",
+        "codex_seal_turn -> turn 1 sealed (summary_public + fake raw_pii_vault: Client SSN: 000-00-0000)",
+        "codex_mint_subseal -> Lens 30343f40122122f9a2ec5570caaae96f, summary_public only, 60m revocable",
+        "codex_render_view -> summary_public only rendered",
+        "raw_pii_vault -> PolicyValidationError denied"
+      ],
+      "captions": [
+        "A one-hour, revocable Biscuit Lens allows summary_public only.",
+        "The clean summary renders; raw_pii_vault is denied with PolicyValidationError."
+      ],
+      "narration": "A one-hour, revocable Lens allows summary_public only. The summary renders; raw PII is denied."
+    },
+    {
+      "id": "revoke",
+      "duration": 5.5,
+      "layout": "mcp_flow",
+      "transition": "fade",
+      "kicker": "Revocation · fail closed",
+      "headline": "Revoke once. Fail closed.",
+      "body": [
+        "codex_revoke_seal -> revoked (seal 30343f40122122f9a2ec5570caaae96f)",
+        "post-revoke render -> SEAL_REVOKED: seal has been revoked"
+      ],
+      "captions": [
+        "Revocation is enforced in the SQLite WAL ledger.",
+        "The next render fails closed with SEAL_REVOKED and returns no data."
+      ],
+      "narration": "Revoke the Lens. The next render fails with SEAL_REVOKED."
+    },
+    {
+      "id": "metrics",
+      "duration": 8.0,
+      "layout": "metric_strip",
+      "transition": "fade",
+      "kicker": "Verified numbers",
+      "headline": "Tested, measured, honest.",
+      "metrics": [
+        {
+          "label": "Tests passed",
+          "value": "1024",
+          "note": "2 skipped"
+        },
+        {
+          "label": "Live benchmark calls",
+          "value": "490/490",
+          "note": "0 API errors"
+        },
+        {
+          "label": "Lexicon",
+          "value": "60/60",
+          "note": "DeepSeek + Gemini; Claude probe deferred for v1.0"
+        },
+        {
+          "label": "Accuracy parity",
+          "value": "1.0",
+          "note": "raw vs Codex"
+        },
+        {
+          "label": "Leak rate",
+          "value": "0.0",
+          "note": "0 leaks, 0 unauthorized decrypts"
+        },
+        {
+          "label": "Guard 1214",
+          "value": "0 failures",
+          "note": "490/490 calls; live MCP PASS"
+        }
+      ],
+      "captions": [
+        "1024 tests passed, 490/490 live calls, accuracy parity 1.0.",
+        "Zero leaks, zero unauthorized decrypts, 60/60 lexicon on DeepSeek and Gemini."
+      ],
+      "narration": "Verified: 1024 tests, 490 live calls, zero leaks, 60/60 lexicon."
+    },
+    {
+      "id": "cta",
+      "duration": 8.2,
+      "layout": "cta",
+      "transition": "fade",
+      "kicker": "Onyx v1.0 · MIT open source",
+      "headline": "Own the vault. Share the view.",
+      "terminal": {
+        "commands": [
+          "pip install dual-key-protocol==1.0.0"
+        ]
+      },
+      "metrics": [
+        {
+          "label": "PyPI · https://pypi.org/project/dual-key-protocol/",
+          "href": "https://pypi.org/project/dual-key-protocol/"
+        },
+        {
+          "label": "GitHub · https://github.com/siphombatha77-blip/dual-key-protocol",
+          "href": "https://github.com/siphombatha77-blip/dual-key-protocol"
+        },
+        {
+          "label": "MIT open source",
+          "href": ""
+        }
+      ],
+      "captions": [
+        "pip install dual-key-protocol==1.0.0",
+        "MIT open source. Own the vault. Share the view."
+      ],
+      "narration": "Install dual-key-protocol. MIT licensed. Own the vault. Share the view."
+    }
+  ]
+}
