@@ -103,3 +103,15 @@ SRT scene starts: 0.000, 6.000, 16.000, 27.000, 42.000, 59.000, 71.000, 81.000 s
   - The terminal scene contains only a placeholder line: `<generated passphrase shown once, never logged or recorded>`; no real passphrase, recovery mnemonic, token value, or key appears in any artifact.
   - Copied `.srt`, `.meta.json`, and MP4 printable strings: clean (0 findings).
   - `.env` was never read or printed; no API keys were used for this render.
+
+## 7. Final 3-minute full tour deliverable
+
+Added a second, longer single-video cut while keeping the 89-second trailer:
+
+- **Stable file:** `demo/onyx_v1_demo_180s.mp4` — 11,887,783 bytes, SHA-256 `EB54A63991F2C47063A9771579D33615AFBEB1E29C9789B6C03B4713DDEC91FE`
+- **Companions:** `onyx_v1_demo_180s.meta.json` (1,007 B, SHA-256 `C595989BA71EC32CA70174FF185FC84EE74EB59CD4992ABC72BA8448EABDCCE1`), `onyx_v1_demo_180s.srt` (2,804 B, SHA-256 `16CD01A1656B78CC80B35815E3880FD0C2368FCD25301938F1AB3402A4677936`), `onyx_v1_demo_180s.png` (314,619 B, SHA-256 `0E57777A2A3AF4C4AA957929ADBE9CA79E98C04466264E91D004D5D19F89F335`), storyboard `onyx_v1_demo_180s.json` (17,238 B, SHA-256 `32362960C4DF32C777024EC8A90047B1CECCD9D41D99DBEE80208F163106CC0F`).
+- **Source original:** `LocalCompanion\data\videos\20261230-143303_onyx-v1-0-full-flagship-demo-3min.{mp4,meta.json,srt,png}` (copied byte-identical; meta retains original internal filenames).
+- **Render:** `py iris_video_pro_render.py --storyboard C:\Users\Sipho\Documents\Projects\Dual-key-protocol\demo\onyx_v1_demo_180s.json --out-dir C:\Users\Sipho\Documents\Projects\LocalCompanion\data\videos --voice en-ZA-LukeNeural --output-resolution 1280x720`; exit 0.
+- **Media:** 182.06s (~3:02), 1280x720, 30fps, H.264 High `yuv420p` (tv/bt470bg, progressive), AAC LC 48kHz stereo ~116 kb/s; narration `en-ZA-LukeNeural`, `has_audio=true`, no audio warnings.
+- **Scenes (13):** title, problem hook, Aegis Seal v2 architecture, safe passphrase UX, SLIP-0039 recovery, operator CLI + Kilo/Antigravity MCP install, SQLite WAL ledger hardening, live MCP flow proof, Mode-1 vs Mode-2 Lenses + attenuation, Obsidian Codex tokenizer audit, verified metrics, honest threat model, CTA. Uses the same static typography JS fix (opacity-only fades, no translate/scale).
+- **Secret scan:** 0 real secret findings; only the explicitly fake `000-00-0000` demo PII sentinel appears. No passphrases, recovery mnemonics, API keys, or `.env` contents.

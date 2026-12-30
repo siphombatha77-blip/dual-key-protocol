@@ -1,0 +1,81 @@
+1
+00:00:00,000 --> 00:00:09,060
+Onyx: PGP and programmable view keys for AI sessions.
+Local-first, model-agnostic, MCP-native.
+
+2
+00:00:09,060 --> 00:00:21,060
+Raw transcripts expose reasoning, credentials, and PII together.
+Onyx seals each turn into five isolated compartments and shares only the chosen
+view.
+
+3
+00:00:21,060 --> 00:00:36,060
+Argon2id wraps the master key; HKDF-SHA256 derives session, epoch, and compartment
+keys.
+AES-256-GCM with canonical AAD seals five compartments. Obsidian Codex is
+compression, not encryption.
+
+4
+00:00:36,060 --> 00:00:49,060
+Generated passphrases appear once in a local-only terminal box; manual and
+password-file passphrases are never echoed.
+There is no --password flag, no AI-chat passphrase, and whitespace warnings protect
+exact secrets.
+
+5
+00:00:49,060 --> 00:01:03,060
+Recovery uses SLIP-0039 2-of-3 cards generated only in a local terminal.
+Cards carry a set fingerprint and vault ID; piped stdout is refused; buffers are
+wiped; there is no cloud escrow.
+
+6
+00:01:03,060 --> 00:01:19,060
+Init creates the v2 vault with a local-only passphrase box and optional 2-of-3
+SLIP-0039 recovery cards.
+Doctor reports 12 ok, 0 fail. Unlock locally for 30 minutes, then install Kilo Code
+and Antigravity MCP entries.
+
+7
+00:01:19,060 --> 00:01:34,060
+The ledger uses SQLite WAL with synchronous=FULL, foreign keys, and a busy timeout.
+One BEGIN IMMEDIATE transaction enforces replay, turn caps, revocation, and a
+60-second clock-rollback guard.
+
+8
+00:01:34,060 --> 00:01:51,060
+Status is UNLOCKED. Turn 1 seals summary_public and fake raw PII separately.
+A summary-only Lens renders the public view, denies raw PII, then fails closed with
+SEAL_REVOKED after revocation.
+
+9
+00:01:51,060 --> 00:02:06,060
+Mode 2 uses Biscuit tokens checked by the local gatekeeper: no raw keys in the
+token, narrowing is cryptographically enforced.
+Mode 1 offline bundles contain only derived compartment keys and have advisory
+expiry only; sensitive compartments are excluded.
+
+10
+00:02:06,060 --> 00:02:21,060
+Obsidian Codex v1 has a frozen 60-symbol Plane-0 lexicon with 60 of 60 atomic
+symbols on DeepSeek and Gemini.
+The Claude tokenizer probe is deferred for v1.0. Codex is compression and UI
+opacity, never encryption.
+
+11
+00:02:21,060 --> 00:02:35,060
+1024 tests passed, 2 skipped. 490 of 490 live benchmark calls succeeded with
+accuracy parity 1.0.
+Zero leaks, zero unauthorized decrypts, zero guard failures, live MCP acceptance
+passed.
+
+12
+00:02:35,060 --> 00:02:50,060
+Crypto enforces isolation, tamper binding, and non-escalable attenuation.
+The gatekeeper enforces expiry, turn caps, replay, and revocation. Advisory
+boundaries are labeled honestly.
+
+13
+00:02:50,060 --> 00:03:02,060
+pip install dual-key-protocol==1.0.0
+MIT open source. Own the vault. Share the view.

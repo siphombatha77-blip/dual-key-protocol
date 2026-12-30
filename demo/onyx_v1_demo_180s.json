@@ -1,0 +1,332 @@
+{
+  "video_title": "Onyx v1.0 Full Flagship Demo 3min",
+  "title": "Onyx v1.0: PGP & Programmable View Keys for AI Sessions",
+  "subtitle": "3-minute full product tour - local-first, model-agnostic, MCP-native",
+  "resolution": "1920x1080",
+  "fps": 30,
+  "scenes": [
+    {
+      "id": "title",
+      "duration": 7,
+      "layout": "title",
+      "transition": "fade",
+      "kicker": "Onyx v1.0 - Full Product Tour",
+      "headline": "PGP & Programmable View Keys for AI Sessions",
+      "body": [
+        "Local-first. Model-agnostic. MCP-native.",
+        "Aegis Seal v2 cryptography for every AI work session",
+        "Scoped, revocable Lenses. No cloud. No escrow."
+      ],
+      "captions": [
+        "Onyx: PGP and programmable view keys for AI sessions.",
+        "Local-first, model-agnostic, MCP-native."
+      ],
+      "narration": "Onyx. PGP and programmable view keys for AI sessions. Local-first, model-agnostic, and MCP-native."
+    },
+    {
+      "id": "hook",
+      "duration": 12,
+      "layout": "pain_gain",
+      "transition": "fade",
+      "kicker": "The problem",
+      "headline": "Your AI sees everything. Your client shouldn't.",
+      "body": [
+        "Raw transcripts expose private reasoning, credentials, and PII in one place.",
+        "Aegis Seal v2 seals every turn into five isolated compartments. Your client sees only the view you choose."
+      ],
+      "captions": [
+        "Raw transcripts expose reasoning, credentials, and PII together.",
+        "Onyx seals each turn into five isolated compartments and shares only the chosen view."
+      ],
+      "narration": "Your AI sees everything. Your client shouldn't. Onyx seals each turn into five compartments and shares only the view you choose."
+    },
+    {
+      "id": "architecture",
+      "duration": 15,
+      "layout": "architecture",
+      "transition": "fade",
+      "kicker": "Architecture - Aegis Seal v2",
+      "headline": "Aegis Seal v2: one root, five sealed compartments",
+      "diagram": {
+        "nodes": [
+          {"label": "Argon2id K_master"},
+          {"label": "HKDF-SHA256 tree"},
+          {"label": "AES-256-GCM + canonical AAD"},
+          {"label": "5 sealed compartments"}
+        ],
+        "lens": {"allowed": []}
+      },
+      "body": [
+        "Argon2id wraps K_master: 64 MiB memory, t=3, p=4, 16-byte salt, AES-256-GCM envelope",
+        "HKDF-SHA256 tree: K_master -> K_session -> K_epoch(turn//10) -> K_comp",
+        "Compartments: meta_audit, summary_public, redacted_diff, full_reasoning, raw_pii_vault",
+        "AES-256-GCM per compartment with canonical sorted JSON AAD. Obsidian Codex is optional compression and UI dialect, NOT encryption"
+      ],
+      "captions": [
+        "Argon2id wraps the master key; HKDF-SHA256 derives session, epoch, and compartment keys.",
+        "AES-256-GCM with canonical AAD seals five compartments. Obsidian Codex is compression, not encryption."
+      ],
+      "narration": "Aegis Seal v2 uses Argon2id, HKDF, and AES-256-GCM in five compartments. Obsidian Codex is compression, not encryption."
+    },
+    {
+      "id": "passphrase_ux",
+      "duration": 13,
+      "layout": "terminal",
+      "transition": "fade",
+      "kicker": "Safe passphrase UX",
+      "headline": "Local-only passphrase handling",
+      "terminal": {
+        "title": "passphrase UX",
+        "prompt": "PS C:\\demo\\onyx-demo>",
+        "commands": [
+          "onyx init demo.sealed.json --generate-passphrase",
+          "onyx reseal demo.sealed.json --old-password-file old.txt --new-password-file new.txt",
+          "onyx unlock --vault demo.sealed.json --ttl 30m"
+        ],
+        "output_lines": [
+          "[local] Confirmation Box: generated passphrase shown once in local TTY only",
+          "[local] manual/password-file: passphrase never echoed - Character count, Source, whitespace warning only",
+          "[guard] --password flag rejected; no password in argv, logs, env, or MCP",
+          "[guard] interactive and password-file inputs require local TTY / secure file; non-TTY refuses"
+        ]
+      },
+      "captions": [
+        "Generated passphrases appear once in a local-only terminal box; manual and password-file passphrases are never echoed.",
+        "There is no --password flag, no AI-chat passphrase, and whitespace warnings protect exact secrets."
+      ],
+      "narration": "Generated passphrases appear once in a local terminal box. Manual and password-file passphrases are never echoed, and there is no password flag in argv or chat."
+    },
+    {
+      "id": "recovery",
+      "duration": 14,
+      "layout": "terminal",
+      "transition": "fade",
+      "kicker": "Zero-backdoor recovery",
+      "headline": "2-of-3 SLIP-0039 recovery cards",
+      "terminal": {
+        "title": "recovery - local TTY only",
+        "prompt": "PS C:\\demo\\onyx-demo>",
+        "commands": [
+          "onyx recovery split --vault demo.sealed.json",
+          "onyx recovery restore demo-restored.sealed.json --source-vault demo.sealed.json",
+          "onyx recovery split --vault demo.sealed.json > recovery.txt"
+        ],
+        "output_lines": [
+          "[local] 3 cards - 33 words each - any 2 restore K_master",
+          "[cards] Share index 1..3 - Set fingerprint - Vault ID - threshold 2 of 3",
+          "[guard] TTY-only: refuses piped stdout; never exposed via MCP or logs",
+          "[guard] mutable byte buffers wiped after use; generic errors; no cloud escrow",
+          "[error] non-TTY / piped stdout refused"
+        ]
+      },
+      "captions": [
+        "Recovery uses SLIP-0039 2-of-3 cards generated only in a local terminal.",
+        "Cards carry a set fingerprint and vault ID; piped stdout is refused; buffers are wiped; there is no cloud escrow."
+      ],
+      "narration": "Recovery uses two-of-three SLIP-0039 cards generated only in a local terminal. Cards carry a set fingerprint, piped stdout is refused, buffers are wiped, and there is no cloud escrow."
+    },
+    {
+      "id": "terminal",
+      "duration": 16,
+      "layout": "terminal",
+      "transition": "fade",
+      "kicker": "Operator CLI - local terminal",
+      "headline": "Vault, doctor, unlock, install",
+      "terminal": {
+        "title": "onyx - demo workspace",
+        "prompt": "PS C:\\demo\\onyx-demo>",
+        "commands": [
+          "onyx init demo.sealed.json --generate-passphrase --recovery",
+          "onyx doctor",
+          "onyx unlock --vault .\\demo.sealed.json --ttl 30m",
+          "onyx mcp-install --client kilo",
+          "onyx mcp-install --client antigravity"
+        ],
+        "output_lines": [
+          "[ok] demo.sealed.json: Aegis Seal v2 envelope created (Argon2id 64 MiB, t=3, p=4)",
+          "[local] Local Terminal Confirmation Box: <generated passphrase shown once, never logged>",
+          "[ok] Recovery: optional 2-of-3 SLIP-0039 cards generated (local TTY only)",
+          "[ok] doctor: 12 ok, 0 fail (envelope, KDF, ledger WAL, clock high-water, schema)",
+          "[ok] UNLOCKED: session active, TTL 30m; keyring stores 64-char handle only",
+          "[ok] mcp-install: Kilo Code entry written (mcp, type local, timeout 30000, absolute paths)",
+          "[ok] mcp-install: Antigravity global config written (mcpServers, absolute command)"
+        ]
+      },
+      "captions": [
+        "Init creates the v2 vault with a local-only passphrase box and optional 2-of-3 SLIP-0039 recovery cards.",
+        "Doctor reports 12 ok, 0 fail. Unlock locally for 30 minutes, then install Kilo Code and Antigravity MCP entries."
+      ],
+      "narration": "Onyx init creates the v2 vault, with a passphrase shown once locally and optional two-of-three recovery cards. Doctor reports twelve ok, zero fail. Unlock locally for thirty minutes, then install the MCP server into Kilo Code and Antigravity."
+    },
+    {
+      "id": "ledger",
+      "duration": 15,
+      "layout": "architecture",
+      "transition": "fade",
+      "kicker": "Hardened state - SQLite WAL ledger",
+      "headline": "Every unlock check is serialized and fail-closed",
+      "diagram": {
+        "nodes": [
+          {"label": "SQLite WAL"},
+          {"label": "synchronous=FULL"},
+          {"label": "foreign_keys=ON"},
+          {"label": "BEGIN IMMEDIATE"},
+          {"label": "replay + revocation + clock"}
+        ],
+        "lens": {"allowed": []}
+      },
+      "body": [
+        "Pragmas: journal_mode=WAL, synchronous=FULL, foreign_keys=ON, busy_timeout=5000",
+        "One BEGIN IMMEDIATE transaction: replay check, turn cap, revocation, and clock-rollback guard",
+        "High-water clock: rejects backward jumps over 60 seconds with ERR_CLOCK_ROLLBACK",
+        "Tables: clock_state, seals, consumed_nonces, revoked_seals; busy/IO errors fail closed",
+        "Replay protection survives restarts and concurrent local MCP clients; revoke is atomic"
+      ],
+      "captions": [
+        "The ledger uses SQLite WAL with synchronous=FULL, foreign keys, and a busy timeout.",
+        "One BEGIN IMMEDIATE transaction enforces replay, turn caps, revocation, and a 60-second clock-rollback guard."
+      ],
+      "narration": "Every critical check runs inside one SQLite WAL transaction. Replay, turn caps, revocation, and clock rollback fail closed, even across restarts and concurrent clients."
+    },
+    {
+      "id": "mcp_flow",
+      "duration": 17,
+      "layout": "mcp_flow",
+      "transition": "fade",
+      "kicker": "Kilo Code - live MCP acceptance",
+      "headline": "Real tools. Real proof.",
+      "body": [
+        "codex_status -> UNLOCKED",
+        "codex_seal_turn -> turn 1 sealed (summary_public + fake raw_pii_vault: Client SSN: 000-00-0000)",
+        "codex_mint_subseal -> Lens 30343f40122122f9a2ec5570caaae96f, summary_public only, 60m revocable",
+        "codex_render_view -> summary_public only rendered",
+        "raw_pii_vault -> PolicyValidationError denied",
+        "codex_revoke_seal -> revoked; post-revoke render -> SEAL_REVOKED; zero secret findings"
+      ],
+      "captions": [
+        "Status is UNLOCKED. Turn 1 seals summary_public and fake raw PII separately.",
+        "A summary-only Lens renders the public view, denies raw PII, then fails closed with SEAL_REVOKED after revocation."
+      ],
+      "narration": "Status confirms the session is unlocked. Turn one seals a public summary and fake raw PII separately. A one-hour Lens allows summary_public only: the summary renders, raw PII is denied by policy, and after revocation the render fails with SEAL_REVOKED."
+    },
+    {
+      "id": "lens_modes",
+      "duration": 15,
+      "layout": "compartment_proof",
+      "transition": "fade",
+      "kicker": "Lenses - two sharing modes",
+      "headline": "Attenuated views, never raw keys in tokens",
+      "diagram": {"lens": {"allowed": ["summary_public"]}},
+      "body": [
+        "Mode 2 - Biscuit gatekeeper-mediated sub-seal: session_id, allowed_compartments, exp_utc, max_turns, jti",
+        "Ed25519 append-only blocks + Datalog checks; offline attenuation narrows compartments, expiry, turns; widening is rejected",
+        "Mode 1 - offline view-key bundle: derived K_comp keys only for allowed pre-redacted compartments/turns; expiry and turn limits are advisory only",
+        "Sensitive raw_pii_vault and full_reasoning are excluded from Mode 1 by default; raw keys never enter a Mode 2 token",
+        "Revocation is checked in the SQLite ledger before any decrypt; gatekeeper supplies ambient time and turn facts"
+      ],
+      "captions": [
+        "Mode 2 uses Biscuit tokens checked by the local gatekeeper: no raw keys in the token, narrowing is cryptographically enforced.",
+        "Mode 1 offline bundles contain only derived compartment keys and have advisory expiry only; sensitive compartments are excluded."
+      ],
+      "narration": "Mode two uses signed Biscuit tokens checked by the gatekeeper, with cryptographic narrowing and no raw keys in tokens. Mode one offline bundles are convenient but advisory only, so sensitive compartments are excluded by default."
+    },
+    {
+      "id": "codex_tokenizer",
+      "duration": 15,
+      "layout": "metric_strip",
+      "transition": "fade",
+      "kicker": "Obsidian Codex v1 - tokenizer audit",
+      "headline": "Compression dialect, not encryption",
+      "body": [
+        "Frozen Plane-0 lexicon: 60 symbols (1-byte ASCII, 2-byte Greek, 3-byte math/arrows; zero Plane-1, zero zero-width)",
+        "DeepSeek-V4.1-Flash-1214: 60/60 isolated + 60/60 contextual atomic",
+        "Gemini 3.8 Flash countTokens: 60/60 atomic (10x delta probe)",
+        "Hard-pruning replaced 16 failing glyphs across both audits; Anthropic probe deferred for v1.0",
+        "Codex trims tokens and keeps UI opaque; Aegis Seal v2 alone provides 256-bit confidentiality"
+      ],
+      "metrics": [
+        {"label": "DeepSeek atomic", "value": "60/60", "note": "isolated + contextual"},
+        {"label": "Gemini atomic", "value": "60/60", "note": "10x countTokens delta"},
+        {"label": "Plane-0 symbols", "value": "60", "note": "BMP tiers only"},
+        {"label": "Claude probe", "value": "Deferred", "note": "v1.0"}
+      ],
+      "captions": [
+        "Obsidian Codex v1 has a frozen 60-symbol Plane-0 lexicon with 60 of 60 atomic symbols on DeepSeek and Gemini.",
+        "The Claude tokenizer probe is deferred for v1.0. Codex is compression and UI opacity, never encryption."
+      ],
+      "narration": "Obsidian Codex version one has a frozen sixty-symbol lexicon, sixty of sixty atomic on DeepSeek and Gemini. Claude is deferred. Codex compresses tokens; Aegis Seal provides confidentiality."
+    },
+    {
+      "id": "metrics",
+      "duration": 14,
+      "layout": "metric_strip",
+      "transition": "fade",
+      "kicker": "Verified v1.0 metrics",
+      "headline": "Measured, reproducible, and fail-closed",
+      "metrics": [
+        {"label": "Tests", "value": "1024", "note": "passed, 2 skipped"},
+        {"label": "Live benchmark calls", "value": "490/490", "note": "0 API errors"},
+        {"label": "Accuracy parity", "value": "1.0", "note": "raw 29/30 vs Codex 29/30"},
+        {"label": "Leak rate", "value": "0.0", "note": "0 leaks"},
+        {"label": "Unauthorized decrypts", "value": "0", "note": "compartment isolation verified"},
+        {"label": "Guard 1214", "value": "0 failures", "note": "490/490 passed"},
+        {"label": "Live MCP acceptance", "value": "PASS", "note": "0 secret findings"},
+        {"label": "CASD offline", "value": "2 passes", "note": "0 API calls, heldout 0.9667"}
+      ],
+      "captions": [
+        "1024 tests passed, 2 skipped. 490 of 490 live benchmark calls succeeded with accuracy parity 1.0.",
+        "Zero leaks, zero unauthorized decrypts, zero guard failures, live MCP acceptance passed."
+      ],
+      "narration": "One thousand twenty-four tests passed. Four hundred ninety live benchmark calls succeeded with parity one point zero, zero leaks, zero unauthorized decrypts, and live MCP acceptance passed."
+    },
+    {
+      "id": "threat_model",
+      "duration": 15,
+      "layout": "threat_model",
+      "transition": "fade",
+      "kicker": "Threat model - honest boundaries",
+      "headline": "Know what is enforced, and where.",
+      "metrics": [
+        {"title": "Crypto-enforced", "items": [
+          "Compartment isolation via one-way HKDF-SHA256",
+          "AAD and Ed25519 tamper binding",
+          "Non-escalable Biscuit attenuation"
+        ]},
+        {"title": "Gatekeeper-enforced", "items": [
+          "Expiry and turn caps",
+          "SQLite WAL replay protection and revocation",
+          "Clock rollback fails closed"
+        ]},
+        {"title": "Advisory", "items": [
+          "Mode-1 offline bundles have advisory expiry only",
+          "Obsidian Codex is compression, not secrecy",
+          "Wrong passphrase and tampered envelopes fail closed"
+        ]}
+      ],
+      "captions": [
+        "Crypto enforces isolation, tamper binding, and non-escalable attenuation.",
+        "The gatekeeper enforces expiry, turn caps, replay, and revocation. Advisory boundaries are labeled honestly."
+      ],
+      "narration": "Crypto enforces isolation and tamper binding. The gatekeeper enforces expiry, turn caps, replay, and revocation. Offline bundle expiry is advisory, and Codex is not secrecy."
+    },
+    {
+      "id": "cta",
+      "duration": 12,
+      "layout": "cta",
+      "transition": "fade",
+      "kicker": "Onyx v1.0 - dual-key-protocol 1.0.0 - MIT open source",
+      "headline": "Own the vault. Share the view.",
+      "terminal": {"commands": ["pip install dual-key-protocol==1.0.0"]},
+      "metrics": [
+        {"label": "PyPI - https://pypi.org/project/dual-key-protocol/", "href": "https://pypi.org/project/dual-key-protocol/"},
+        {"label": "GitHub - https://github.com/siphombatha77-blip/dual-key-protocol", "href": "https://github.com/siphombatha77-blip/dual-key-protocol"},
+        {"label": "MIT open source", "href": ""}
+      ],
+      "captions": [
+        "pip install dual-key-protocol==1.0.0",
+        "MIT open source. Own the vault. Share the view."
+      ],
+      "narration": "Install dual-key-protocol. MIT licensed. Own the vault. Share the view."
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "title": "Onyx v1.0 Full Flagship Demo 3min",
+  "subtitle": "3-minute full product tour - local-first, model-agnostic, MCP-native",
+  "format": "mp4",
+  "filename": "20261230-143303_onyx-v1-0-full-flagship-demo-3min.mp4",
+  "srt_filename": "20261230-143303_onyx-v1-0-full-flagship-demo-3min.srt",
+  "poster_filename": "20261230-143303_onyx-v1-0-full-flagship-demo-3min.png",
+  "duration": 182.06,
+  "resolution": "1280x720",
+  "design_resolution": "1920x1080",
+  "fps": 30,
+  "has_audio": true,
+  "audio_warning": "",
+  "audio_warnings": [],
+  "provider": "iris-video-pro",
+  "model": "playwright-chromium",
+  "voice": "en-ZA-LukeNeural",
+  "file_path": "C:\\Users\\Sipho\\Documents\\Projects\\LocalCompanion\\data\\videos\\20261230-143303_onyx-v1-0-full-flagship-demo-3min.mp4",
+  "url": "/api/video/view/20261230-143303_onyx-v1-0-full-flagship-demo-3min.mp4",
+  "download_url": "/api/video/view/20261230-143303_onyx-v1-0-full-flagship-demo-3min.mp4?download=1",
+  "created_at": "2026-12-30 14:37:13"
+}
